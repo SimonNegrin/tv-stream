@@ -1,0 +1,42 @@
+# macOS
+.DS_Store
+
+# Entorno
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+.pnpm-store/
+dist/
+build/
+out/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Electron
+apps/client/release/
+
+# Expo / React Native
+apps/remote/.expo/
+apps/remote/android/
+apps/remote/ios/
+*.apk
+*.aab
+
+# Go
+apps/server/bin/
+apps/server/tvstreamd
+apps/server/coverage.out
+
+# Datos locales
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# IDE
+.vscode/
+.idea/
