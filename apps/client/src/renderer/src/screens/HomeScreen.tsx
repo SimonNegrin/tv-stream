@@ -46,7 +46,12 @@ export function HomeScreen() {
     <div className="animate-fade-up space-y-12 pb-10">
       <section className="relative overflow-hidden rounded-[28px] border border-white/[0.06] bg-ink-900">
         <div className="absolute inset-0">
-          <Poster title={hero.title} posterUrl={hero.backdropUrl || hero.posterUrl} backdrop rounded="rounded-none" />
+          <Poster
+            title={hero.title}
+            posterUrl={hero.backdropUrl || hero.posterUrl || hero.stillUrl}
+            backdrop
+            rounded="rounded-none"
+          />
         </div>
         <div className="absolute inset-0 bg-gradient-to-r from-ink-950 via-ink-950/85 to-ink-950/20" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-transparent to-transparent" />

@@ -1,0 +1,14 @@
+{
+  "id": 1396,
+  "name": "Breaking Bad",
+  "original_name": "Breaking Bad",
+  "overview": "Un profesor de química empieza a fabricar metanfetamina.",
+  "first_air_date": "2008-01-20",
+  "popularity": 220.5,
+  "vote_average": 8.9,
+  "poster_path": "/breaking-bad-poster.jpg",
+  "backdrop_path": "/breaking-bad-backdrop.jpg",
+  "seasons": [
+    { "id": 3572, "season_number": 1, "episode_count": 7 }
+  ]
+}

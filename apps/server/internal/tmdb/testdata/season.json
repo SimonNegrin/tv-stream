@@ -1,0 +1,28 @@
+{
+  "id": 3572,
+  "season_number": 1,
+  "overview": "Primera temporada.",
+  "poster_path": "/breaking-bad-season-poster.jpg",
+  "episodes": [
+    {
+      "id": 62085,
+      "episode_number": 1,
+      "name": "Piloto",
+      "overview": "Walter White recibe un diagnóstico terrible.",
+      "still_path": "/breaking-bad-s01e01.jpg",
+      "air_date": "2008-01-20",
+      "runtime": 58,
+      "vote_average": 8.2
+    },
+    {
+      "id": 62086,
+      "episode_number": 2,
+      "name": "El gato está en la bolsa",
+      "overview": "Walter y Jesse buscan una forma de deshacerse de las pruebas.",
+      "still_path": "/breaking-bad-s01e02.jpg",
+      "air_date": "2008-01-27",
+      "runtime": 48,
+      "vote_average": 8.1
+    }
+  ]
+}

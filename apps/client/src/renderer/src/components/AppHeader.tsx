@@ -59,7 +59,7 @@ const NAV_ITEMS: NavItem[] = [
   {
     label: 'Ajustes',
     route: { name: 'settings' },
-    matches: ['settings'],
+    matches: ['settings', 'review'],
     icon: (
       <svg viewBox="0 0 24 24" className={iconClass} fill="none" stroke="currentColor" strokeWidth="1.8">
         <circle cx="12" cy="12" r="3" />

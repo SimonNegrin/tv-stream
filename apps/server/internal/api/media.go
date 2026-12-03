@@ -4,10 +4,12 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"time"
 
 	"github.com/danielgtaylor/huma/v2"
 
 	"tvstream/internal/store"
+	"tvstream/internal/tmdb"
 )
 
 type getMediaInput struct {
@@ -98,13 +100,38 @@ func (s *Server) registerMedia() {
 		Summary:     "Corregir metadatos de un medio",
 		Tags:        []string{"media"},
 	}, func(ctx context.Context, in *patchMediaInput) (*patchMediaOutput, error) {
-		err := s.store.PatchMedia(in.ID, in.Body.Title, in.Body.Year, in.Body.TMDBID)
-		if errors.Is(err, store.ErrNotFound) {
-			return nil, huma.Error404NotFound("medio no encontrado")
+		if in.Body.TMDBID != nil {
+			if s.meta == nil || !s.meta.Enabled() {
+				return nil, huma.Error400BadRequest("TMDB no está configurado")
+			}
+			tmdbCtx, cancel := context.WithTimeout(ctx, 45*time.Second)
+			defer cancel()
+			if _, err := s.meta.ApplyMovie(tmdbCtx, in.ID, *in.Body.TMDBID); err != nil {
+				if errors.Is(err, store.ErrNotFound) {
+					return nil, huma.Error404NotFound("medio no encontrado")
+				}
+				if errors.Is(err, tmdb.ErrDisabled) {
+					return nil, huma.Error400BadRequest("TMDB no está configurado")
+				}
+				var apiErr *tmdb.APIError
+				if errors.As(err, &apiErr) {
+					s.log.Warn("TMDB rechazó la corrección", "media_id", in.ID, "status", apiErr.Status)
+					return nil, huma.Error502BadGateway("no se pudo consultar TMDB")
+				}
+				s.log.Error("aplicar metadatos TMDB", "err", err)
+				return nil, huma.Error500InternalServerError("no se pudieron aplicar los metadatos")
+			}
 		}
-		if err != nil {
-			s.log.Error("corregir medio", "err", err)
-			return nil, huma.Error500InternalServerError("no se pudo actualizar el medio")
+
+		if in.Body.Title != nil || in.Body.Year != nil || in.Body.TMDBID == nil {
+			err := s.store.PatchMedia(in.ID, in.Body.Title, in.Body.Year, nil)
+			if errors.Is(err, store.ErrNotFound) {
+				return nil, huma.Error404NotFound("medio no encontrado")
+			}
+			if err != nil {
+				s.log.Error("corregir medio", "err", err)
+				return nil, huma.Error500InternalServerError("no se pudo actualizar el medio")
+			}
 		}
 
 		media, err := s.store.GetMedia(in.ID)

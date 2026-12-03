@@ -24,7 +24,7 @@ export function MediaCard({ media, onActivate, autoFocus, subtitle }: MediaCardP
       className="focusable group relative w-full rounded-2xl bg-ink-850 text-left ring-1 ring-white/5 hover:bg-ink-800"
     >
       <div className="relative aspect-[2/3] overflow-hidden rounded-2xl bg-ink-800">
-        <Poster title={media.title} posterUrl={media.posterUrl} />
+        <Poster title={media.title} posterUrl={media.posterUrl || media.stillUrl} />
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/4 to-transparent opacity-80" />
 
         {percent > 0 && !progress?.watched ? (

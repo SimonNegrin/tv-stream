@@ -52,7 +52,8 @@ El cliente y el servidor comparten máquina, así que la reproducción va por `l
 
 - **Fase 1 (servidor) implementada:** escaneo con `ffprobe`, SQLite, API REST, streaming con `Range`, emparejamiento por token y progreso de reproducción.
 - **Fase 2 (cliente) implementada:** Electron + React a pantalla completa, biblioteca, detalle, emparejamiento por QR, reproducción con mpv, subtítulos externos y reanudación de progreso. En macOS se usa el modo de ventana propia de mpv; el modo incrustado `--wid` está implementado y pendiente de validar en Ubuntu + Xorg.
-- **Pendiente:** metadatos TMDB (Fase 3), mando Android y WebSocket de control (Fase 4), y empaquetado kiosco (Fase 5).
+- **Fase 3 (metadatos) implementada:** cliente TMDB con caché SQLite, matching con umbral y revisión manual, carátulas/fondos/stills en WebP, `PATCH` de medios y series y pantalla «Revisar metadatos» en Ajustes. Sin API key o sin Internet el catálogo conserva los títulos y placeholders locales.
+- **Pendiente:** validar el porcentaje de aciertos con una biblioteca real y una API key de TMDB, mando Android y WebSocket de control (Fase 4), y empaquetado kiosco (Fase 5).
 - La validación de hardware (mpv `--wid` y Wake-on-LAN) sigue siendo la Fase 0 y requiere el mini PC. Ver [roadmap](docs/roadmap.md) y [cliente](docs/cliente.md).
 
 ## Arranque en desarrollo

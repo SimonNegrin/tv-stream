@@ -11,6 +11,7 @@ export const queryKeys = {
   media: (id: string) => ['media', id] as const,
   recent: (limit: number) => ['recent', limit] as const,
   continue: (limit: number) => ['continue', limit] as const,
+  review: ['review-metadata'] as const,
   pairingCode: ['pairing-code'] as const,
   mpv: ['mpv-diagnostics'] as const
 }
@@ -81,6 +82,15 @@ export function useContinueWatching(limit = 20) {
     queryKey: queryKeys.continue(limit),
     queryFn: async () => unwrap(await window.tvstream.api.continueWatching(limit)),
     staleTime: 15000
+  })
+}
+
+export function useReviewMetadata(enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.review,
+    queryFn: async () => unwrap(await window.tvstream.api.reviewMetadata()),
+    enabled,
+    staleTime: 10000
   })
 }
 

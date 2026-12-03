@@ -55,13 +55,14 @@ export function SeriesDetailScreen({ id }: { id: string }) {
           <h1 className="text-4xl font-black tracking-tight text-white">{series.title}</h1>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {series.year ? <Tag>{series.year}</Tag> : null}
+            {series.rating ? <Tag tone="gold">★ {series.rating.toFixed(1)}</Tag> : null}
             <Tag tone="gold">
               {series.episodeCount} {series.episodeCount === 1 ? 'episodio' : 'episodios'}
             </Tag>
             <Tag>{seasons.length} {seasons.length === 1 ? 'temporada' : 'temporadas'}</Tag>
           </div>
           <p className="mt-4 max-w-3xl text-sm leading-relaxed text-white/55">
-            {series.overview || 'Sin sinopsis disponible. Los metadatos de TMDB llegarán en la Fase 3.'}
+            {series.overview || 'Sin sinopsis disponible.'}
           </p>
         </div>
       </section>
@@ -125,7 +126,7 @@ export function SeriesDetailScreen({ id }: { id: string }) {
                   className="focusable flex flex-1 items-center gap-4 rounded-xl px-2 py-2 text-left"
                 >
                   <div className="flex h-14 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-ink-800">
-                    <Poster title={episode.title} posterUrl={episode.posterUrl} rounded="rounded-lg" />
+                    <Poster title={episode.title} posterUrl={episode.stillUrl || episode.posterUrl} rounded="rounded-lg" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">

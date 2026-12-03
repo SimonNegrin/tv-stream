@@ -6,7 +6,10 @@ import type {
   MediaDetail,
   MediaList,
   PairingCode,
+  PatchMediaInput,
+  PatchSeriesInput,
   PutProgressInput,
+  ReviewList,
   SeriesDetail,
   SeriesList,
   SystemInfo
@@ -171,6 +174,26 @@ export class ServerApi {
 
   async getMedia(id: string): Promise<MediaDetail> {
     return this.request<MediaDetail>(`/api/v1/media/${encodeURIComponent(id)}`, {})
+  }
+
+  async reviewMetadata(): Promise<ReviewList> {
+    return this.request<ReviewList>('/api/v1/library/review', { query: { limit: 100 } })
+  }
+
+  async patchMedia(id: string, input: PatchMediaInput): Promise<MediaDetail> {
+    return this.request<MediaDetail>(`/api/v1/media/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: input,
+      timeoutMs: 60000
+    })
+  }
+
+  async patchSeries(id: string, input: PatchSeriesInput): Promise<SeriesDetail> {
+    return this.request<SeriesDetail>(`/api/v1/library/series/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: input,
+      timeoutMs: 90000
+    })
   }
 
   async putProgress(id: string, body: PutProgressInput): Promise<void> {

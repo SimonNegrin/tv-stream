@@ -10,10 +10,10 @@ import (
 
 const mediaColumns = `
 	m.id, m.kind, m.series_id, m.season, m.episode, m.title, m.sort_title,
-	m.year, m.tmdb_id, m.overview, m.poster_path, m.backdrop_path, m.rating,
-	m.runtime_ms, m.path, m.size_bytes, m.mtime, m.duration_ms, m.video_codec,
-	m.width, m.height, m.audio_tracks, m.subtitle_tracks, m.match_status,
-	m.added_at, m.updated_at`
+	m.year, m.tmdb_id, m.overview, m.poster_path, m.backdrop_path, m.still_path,
+	m.rating, m.runtime_ms, m.path, m.size_bytes, m.mtime, m.duration_ms,
+	m.video_codec, m.width, m.height, m.audio_tracks, m.subtitle_tracks,
+	m.match_status, m.added_at, m.updated_at`
 
 type rowScanner interface {
 	Scan(dest ...any) error
@@ -31,6 +31,7 @@ func scanMedia(sc rowScanner) (*Media, error) {
 		overview   sql.NullString
 		poster     sql.NullString
 		backdrop   sql.NullString
+		still      sql.NullString
 		rating     sql.NullFloat64
 		runtimeMS  sql.NullInt64
 		durationMS sql.NullInt64
@@ -43,7 +44,7 @@ func scanMedia(sc rowScanner) (*Media, error) {
 
 	err := sc.Scan(
 		&m.ID, &m.Kind, &seriesID, &season, &episode, &m.Title, &sortTitle,
-		&year, &tmdbID, &overview, &poster, &backdrop, &rating,
+		&year, &tmdbID, &overview, &poster, &backdrop, &still, &rating,
 		&runtimeMS, &m.Path, &m.SizeBytes, &m.Mtime, &durationMS, &videoCodec,
 		&width, &height, &audio, &subs, &m.MatchStatus,
 		&m.AddedAt, &m.UpdatedAt,
@@ -61,6 +62,7 @@ func scanMedia(sc rowScanner) (*Media, error) {
 	m.Overview = overview.String
 	m.PosterPath = poster.String
 	m.BackdropPath = backdrop.String
+	m.StillPath = still.String
 	m.Rating = floatPtr(rating)
 	m.RuntimeMS = i64Ptr(runtimeMS)
 	m.DurationMS = i64Ptr(durationMS)
@@ -171,7 +173,7 @@ func (s *Store) SetProgress(mediaID string, positionMS, durationMS int64) error 
 }
 
 func (s *Store) MediaStates() (map[string]MediaState, error) {
-	rows, err := s.db.Query(`SELECT id, path, size_bytes, mtime FROM media`)
+	rows, err := s.db.Query(`SELECT id, path, kind, size_bytes, mtime, tmdb_id, match_status FROM media`)
 	if err != nil {
 		return nil, err
 	}
@@ -179,10 +181,14 @@ func (s *Store) MediaStates() (map[string]MediaState, error) {
 
 	states := make(map[string]MediaState)
 	for rows.Next() {
-		var st MediaState
-		if err := rows.Scan(&st.ID, &st.Path, &st.SizeBytes, &st.Mtime); err != nil {
+		var (
+			st     MediaState
+			tmdbID sql.NullInt64
+		)
+		if err := rows.Scan(&st.ID, &st.Path, &st.Kind, &st.SizeBytes, &st.Mtime, &tmdbID, &st.MatchStatus); err != nil {
 			return nil, err
 		}
+		st.TMDBID = intPtr(tmdbID)
 		states[st.Path] = st
 	}
 	return states, rows.Err()
@@ -193,18 +199,27 @@ func (s *Store) UpsertMedia(m *Media) error {
 	_, err := s.db.Exec(`
 		INSERT INTO media (
 			id, kind, series_id, season, episode, title, sort_title, year, tmdb_id,
-			overview, poster_path, backdrop_path, rating, runtime_ms, path, size_bytes,
-			mtime, duration_ms, video_codec, width, height, audio_tracks,
-			subtitle_tracks, match_status, added_at, updated_at
-		) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+			overview, poster_path, backdrop_path, still_path, rating, runtime_ms,
+			path, size_bytes, mtime, duration_ms, video_codec, width, height,
+			audio_tracks, subtitle_tracks, match_status, added_at, updated_at
+		) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 		ON CONFLICT(path) DO UPDATE SET
 			kind = excluded.kind,
 			series_id = excluded.series_id,
 			season = excluded.season,
 			episode = excluded.episode,
-			title = CASE WHEN media.match_status = 'manual' THEN media.title ELSE excluded.title END,
-			sort_title = CASE WHEN media.match_status = 'manual' THEN media.sort_title ELSE excluded.sort_title END,
-			year = CASE WHEN media.match_status = 'manual' THEN media.year ELSE excluded.year END,
+			title = CASE
+				WHEN media.match_status = 'manual' THEN media.title
+				WHEN media.tmdb_id IS NOT NULL AND excluded.tmdb_id IS NULL THEN media.title
+				ELSE excluded.title END,
+			sort_title = CASE
+				WHEN media.match_status = 'manual' THEN media.sort_title
+				WHEN media.tmdb_id IS NOT NULL AND excluded.tmdb_id IS NULL THEN media.sort_title
+				ELSE excluded.sort_title END,
+			year = CASE
+				WHEN media.match_status = 'manual' THEN media.year
+				WHEN media.tmdb_id IS NOT NULL AND excluded.tmdb_id IS NULL THEN media.year
+				ELSE excluded.year END,
 			size_bytes = excluded.size_bytes,
 			mtime = excluded.mtime,
 			duration_ms = excluded.duration_ms,
@@ -213,14 +228,51 @@ func (s *Store) UpsertMedia(m *Media) error {
 			height = excluded.height,
 			audio_tracks = excluded.audio_tracks,
 			subtitle_tracks = excluded.subtitle_tracks,
-			match_status = CASE WHEN media.match_status = 'missing' THEN 'auto' ELSE media.match_status END,
+			match_status = CASE
+				WHEN media.match_status = 'manual' THEN 'manual'
+				WHEN media.match_status = 'review' AND excluded.match_status = 'auto' THEN 'review'
+				ELSE excluded.match_status END,
 			updated_at = excluded.updated_at`,
 		m.ID, m.Kind, anyPtr(m.SeriesID), anyPtr(m.Season), anyPtr(m.Episode),
 		m.Title, m.SortTitle, anyPtr(m.Year), anyPtr(m.TMDBID), m.Overview,
-		m.PosterPath, m.BackdropPath, anyPtr(m.Rating), anyPtr(m.RuntimeMS),
+		m.PosterPath, m.BackdropPath, m.StillPath, anyPtr(m.Rating), anyPtr(m.RuntimeMS),
 		m.Path, m.SizeBytes, m.Mtime, anyPtr(m.DurationMS), m.VideoCodec,
 		anyPtr(m.Width), anyPtr(m.Height), m.AudioTracksJSON, m.SubtitleTracksJSON,
 		m.MatchStatus, m.AddedAt, m.UpdatedAt,
+	)
+	return err
+}
+
+// GetMediaByPath devuelve el medio ya indexado para una ruta, si existe.
+func (s *Store) GetMediaByPath(path string) (*Media, error) {
+	row := s.db.QueryRow(`SELECT `+mediaColumns+` FROM media m WHERE m.path = ?`, path)
+	m, err := scanMedia(row)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, ErrNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	return m, nil
+}
+
+// UpdateMediaMetadata aplica metadatos TMDB. Con force=false respeta los
+// medios corregidos manualmente; con force=true los sobrescribe y los marca
+// como manuales.
+func (s *Store) UpdateMediaMetadata(m *Media, force bool) error {
+	forceValue := 0
+	if force {
+		forceValue = 1
+	}
+	_, err := s.db.Exec(`
+		UPDATE media SET
+			title = ?, sort_title = ?, year = ?, tmdb_id = ?, overview = ?,
+			poster_path = ?, backdrop_path = ?, still_path = ?, rating = ?,
+			runtime_ms = ?, match_status = ?, updated_at = ?
+		WHERE id = ? AND (? = 1 OR match_status != 'manual')`,
+		m.Title, m.SortTitle, anyPtr(m.Year), anyPtr(m.TMDBID), m.Overview,
+		m.PosterPath, m.BackdropPath, m.StillPath, anyPtr(m.Rating),
+		anyPtr(m.RuntimeMS), m.MatchStatus, now(), m.ID, forceValue,
 	)
 	return err
 }
@@ -334,6 +386,7 @@ func (s *Store) Continue(limit int) ([]ContinueItem, error) {
 			overview   sql.NullString
 			poster     sql.NullString
 			backdrop   sql.NullString
+			still      sql.NullString
 			rating     sql.NullFloat64
 			runtimeMS  sql.NullInt64
 			durationMS sql.NullInt64
@@ -347,7 +400,7 @@ func (s *Store) Continue(limit int) ([]ContinueItem, error) {
 		)
 		if err := rows.Scan(
 			&m.ID, &m.Kind, &seriesID, &season, &episode, &m.Title, &sortTitle,
-			&year, &tmdbID, &overview, &poster, &backdrop, &rating,
+			&year, &tmdbID, &overview, &poster, &backdrop, &still, &rating,
 			&runtimeMS, &m.Path, &m.SizeBytes, &m.Mtime, &durationMS, &videoCodec,
 			&width, &height, &audio, &subs, &m.MatchStatus,
 			&m.AddedAt, &m.UpdatedAt, &positionMS, &progressMS,
@@ -363,6 +416,7 @@ func (s *Store) Continue(limit int) ([]ContinueItem, error) {
 		m.Overview = overview.String
 		m.PosterPath = poster.String
 		m.BackdropPath = backdrop.String
+		m.StillPath = still.String
 		m.Rating = floatPtr(rating)
 		m.RuntimeMS = i64Ptr(runtimeMS)
 		m.DurationMS = i64Ptr(durationMS)

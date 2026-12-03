@@ -135,7 +135,7 @@ export function Tag({ children, tone = 'neutral' }: { children: ReactNode; tone?
     red: 'bg-red-500/15 text-red-300 ring-red-400/20'
   }
   return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${tones[tone]}`}>
+    <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[13.5px] font-semibold ring-1 ${tones[tone]}`}>
       {children}
     </span>
   )

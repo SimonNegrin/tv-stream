@@ -23,6 +23,7 @@ library:
 
 metadata:
   # https://www.themoviedb.org/settings/api
+  # Sin clave, el servidor escanea y sirve la biblioteca con títulos y placeholders locales.
   tmdb_api_key: ""
   language: "es-ES"
   auto_match: false

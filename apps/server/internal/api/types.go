@@ -25,6 +25,7 @@ type mediaSummary struct {
 	DurationMS  *int64        `json:"durationMs,omitempty"`
 	PosterURL   string        `json:"posterUrl,omitempty"`
 	BackdropURL string        `json:"backdropUrl,omitempty"`
+	StillURL    string        `json:"stillUrl,omitempty"`
 	MatchStatus string        `json:"matchStatus"`
 	SeriesID    *string       `json:"seriesId,omitempty"`
 	Season      *int          `json:"season,omitempty"`
@@ -60,12 +61,14 @@ type mediaDetail struct {
 }
 
 type seriesSummary struct {
-	ID           string `json:"id"`
-	Title        string `json:"title"`
-	Year         *int   `json:"year,omitempty"`
-	PosterURL    string `json:"posterUrl,omitempty"`
-	BackdropURL  string `json:"backdropUrl,omitempty"`
-	EpisodeCount int    `json:"episodeCount"`
+	ID           string   `json:"id"`
+	Title        string   `json:"title"`
+	Year         *int     `json:"year,omitempty"`
+	PosterURL    string   `json:"posterUrl,omitempty"`
+	BackdropURL  string   `json:"backdropUrl,omitempty"`
+	Rating       *float64 `json:"rating,omitempty"`
+	MatchStatus  string   `json:"matchStatus"`
+	EpisodeCount int      `json:"episodeCount"`
 }
 
 type seasonView struct {
@@ -88,10 +91,14 @@ func (s *Server) toMediaSummary(m *store.Media) mediaSummary {
 		DurationMS:  m.DurationMS,
 		PosterURL:   imageURL("poster", m.PosterPath),
 		BackdropURL: imageURL("backdrop", m.BackdropPath),
+		StillURL:    imageURL("still", m.StillPath),
 		MatchStatus: m.MatchStatus,
 		SeriesID:    m.SeriesID,
 		Season:      m.Season,
 		Episode:     m.Episode,
+	}
+	if out.DurationMS == nil && m.RuntimeMS != nil {
+		out.DurationMS = m.RuntimeMS
 	}
 	if m.Progress != nil {
 		out.Progress = &progressView{
@@ -134,6 +141,8 @@ func (s *Server) toSeriesSummary(series *store.Series) seriesSummary {
 		Year:         series.Year,
 		PosterURL:    imageURL("poster", series.PosterPath),
 		BackdropURL:  imageURL("backdrop", series.BackdropPath),
+		Rating:       series.Rating,
+		MatchStatus:  series.MatchStatus,
 		EpisodeCount: series.EpisodeCount,
 	}
 }

@@ -17,6 +17,10 @@ export type SubtitleView = components['schemas']['SubtitleView']
 export type SystemInfo = components['schemas']['SystemInfoBody']
 export type PairingCode = components['schemas']['PairingCodeBody']
 export type PutProgressInput = components['schemas']['PutProgressInputBody']
+export type ReviewItem = components['schemas']['ReviewItemView']
+export type ReviewList = components['schemas']['ReviewBody']
+export type PatchMediaInput = components['schemas']['PatchMediaInputBody']
+export type PatchSeriesInput = components['schemas']['PatchSeriesInputBody']
 
 export interface LibraryQuery {
   q?: string
@@ -111,6 +115,9 @@ export interface TvStreamBridge {
     recent(limit?: number): Promise<Result<MediaList>>
     continueWatching(limit?: number): Promise<Result<ContinueList>>
     getMedia(id: string): Promise<Result<MediaDetail>>
+    reviewMetadata(): Promise<Result<ReviewList>>
+    patchMedia(id: string, input: PatchMediaInput): Promise<Result<MediaDetail>>
+    patchSeries(id: string, input: PatchSeriesInput): Promise<Result<SeriesDetail>>
     systemInfo(): Promise<Result<SystemInfo>>
     createPairingCode(): Promise<Result<PairingCode>>
   }

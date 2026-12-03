@@ -13,6 +13,7 @@ type Media struct {
 	Overview           string
 	PosterPath         string
 	BackdropPath       string
+	StillPath          string
 	Rating             *float64
 	RuntimeMS          *int64
 	Path               string
@@ -42,11 +43,13 @@ type Series struct {
 	TMDBID       *int
 	Title        string
 	SortTitle    string
+	Path         string
 	Year         *int
 	Overview     string
 	PosterPath   string
 	BackdropPath string
 	Rating       *float64
+	MatchStatus  string
 	EpisodeCount int
 	AddedAt      string
 	UpdatedAt    string
@@ -77,8 +80,26 @@ type ScanJob struct {
 }
 
 type MediaState struct {
-	ID        string
-	Path      string
-	SizeBytes int64
-	Mtime     int64
+	ID          string
+	Path        string
+	Kind        string
+	SizeBytes   int64
+	Mtime       int64
+	TMDBID      *int
+	MatchStatus string
+}
+
+// ReviewEntry es una película, episodio o serie pendiente de revisión manual.
+type ReviewEntry struct {
+	Kind        string
+	ID          string
+	Title       string
+	Year        *int
+	TMDBID      *int
+	MatchStatus string
+	PosterPath  string
+	SeriesID    *string
+	Season      *int
+	Episode     *int
+	UpdatedAt   string
 }

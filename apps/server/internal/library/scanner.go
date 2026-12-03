@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"tvstream/internal/config"
+	"tvstream/internal/metadata"
 	"tvstream/internal/store"
 	"tvstream/internal/textutil"
 )
@@ -21,10 +22,26 @@ type Scanner struct {
 	cfg    config.Library
 	log    *slog.Logger
 	prober *Prober
+	meta   *metadata.Service
 }
 
-func NewScanner(st *store.Store, cfg config.Library, logger *slog.Logger) *Scanner {
-	return &Scanner{store: st, cfg: cfg, log: logger, prober: NewProber()}
+type Option func(*Scanner)
+
+// WithMetadata conecta el enriquecido TMDB al escáner.
+func WithMetadata(service *metadata.Service) Option {
+	return func(s *Scanner) {
+		if service != nil {
+			s.meta = service
+		}
+	}
+}
+
+func NewScanner(st *store.Store, cfg config.Library, logger *slog.Logger, opts ...Option) *Scanner {
+	scanner := &Scanner{store: st, cfg: cfg, log: logger, prober: NewProber()}
+	for _, opt := range opts {
+		opt(scanner)
+	}
+	return scanner
 }
 
 type Stats struct {
@@ -117,7 +134,8 @@ func (s *Scanner) scan(ctx context.Context, full bool) (Stats, error) {
 			if !full {
 				if prev, ok := states[path]; ok &&
 					prev.SizeBytes == fileInfo.Size() &&
-					prev.Mtime == fileInfo.ModTime().Unix() {
+					prev.Mtime == fileInfo.ModTime().Unix() &&
+					!s.needsMetadata(prev) {
 					stats.Skipped++
 					return nil
 				}
@@ -151,6 +169,13 @@ func (s *Scanner) scan(ctx context.Context, full bool) (Stats, error) {
 	return stats, nil
 }
 
+func (s *Scanner) needsMetadata(state store.MediaState) bool {
+	if s.meta == nil || !s.meta.AutoMatch() || state.TMDBID != nil {
+		return false
+	}
+	return state.MatchStatus == "auto" || state.MatchStatus == "review"
+}
+
 func (s *Scanner) index(ctx context.Context, folder config.Folder, path string, info os.FileInfo) error {
 	rel, err := filepath.Rel(folder.Path, path)
 	if err != nil {
@@ -170,7 +195,7 @@ func (s *Scanner) index(ctx context.Context, folder config.Folder, path string, 
 		if title == "" {
 			title = "Serie sin título"
 		}
-		seriesID, err := s.store.FindOrCreateSeries(title, yearPtr(parsed.Year))
+		seriesID, err := s.store.FindOrCreateSeriesForPath(title, yearPtr(parsed.Year), seriesPath(path))
 		if err != nil {
 			return err
 		}
@@ -214,7 +239,33 @@ func (s *Scanner) index(ctx context.Context, folder config.Folder, path string, 
 	}
 	media.SubtitleTracksJSON = marshalJSON(subs)
 
-	return s.store.UpsertMedia(media)
+	if err := s.store.UpsertMedia(media); err != nil {
+		return err
+	}
+	return s.enrich(ctx, path)
+}
+
+// enrich aplica TMDB después de indexar, para disponer ya del ID definitivo.
+func (s *Scanner) enrich(ctx context.Context, path string) error {
+	if s.meta == nil || !s.meta.Enabled() {
+		return nil
+	}
+	stored, err := s.store.GetMediaByPath(path)
+	if err != nil {
+		return nil
+	}
+	if stored.Kind == "episode" {
+		return s.meta.EnrichEpisode(ctx, stored)
+	}
+	return s.meta.EnrichMovie(ctx, stored)
+}
+
+func seriesPath(filePath string) string {
+	dir := filepath.Dir(filePath)
+	if isSeasonFolder(filepath.Base(dir)) {
+		return filepath.Dir(dir)
+	}
+	return dir
 }
 
 func marshalJSON(value any) string {

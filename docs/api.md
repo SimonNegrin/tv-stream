@@ -2,7 +2,7 @@
 
 Contrato único entre servidor, cliente y mando. El servidor genera OpenAPI 3.1 con [huma](https://huma.rocks/) y de ahí se generan los tipos TypeScript de `packages/shared`.
 
-> **Estado:** los endpoints REST están implementados en la Fase 1. El protocolo WebSocket se implementará en la Fase 4.
+> **Estado:** los endpoints REST de biblioteca, medios y metadatos están implementados (Fases 1 y 3). El protocolo WebSocket se implementará en la Fase 4.
 
 ## Convenciones
 
@@ -59,6 +59,8 @@ Los tokens se guardan hasheados (SHA-256 + salt) en SQLite. El código de empare
 | GET | `/library/movies?q=&sort=&limit=&offset=` | Películas. |
 | GET | `/library/series?q=&limit=&offset=` | Series. |
 | GET | `/library/series/{id}` | Serie con temporadas y episodios. |
+| PATCH | `/library/series/{id}` | Corrección manual de una serie (`title`, `year`, `tmdbId`). |
+| GET | `/library/review?limit=&offset=` | Medios y series con `match_status = review`. |
 | GET | `/library/recent` | Añadidos recientes. |
 | GET | `/library/continue` | Continuar viendo. |
 | POST | `/library/scan?full=true` | Lanza un escaneo; `full` fuerza el reprocesado. |
@@ -69,13 +71,54 @@ Los tokens se guardan hasheados (SHA-256 + salt) en SQLite. El código de empare
 | Método | Ruta | Descripción |
 |---|---|---|
 | GET | `/media/{id}` | Ficha completa, pistas y progreso. |
-| PATCH | `/media/{id}` | Corrección manual de metadatos. |
+| PATCH | `/media/{id}` | Corrección manual de metadatos. Con `tmdbId` aplica detalle e imágenes de TMDB. |
 | GET | `/media/{id}/stream` | Vídeo con `Range`. |
 | GET | `/media/{id}/subtitles` | Subtítulos sidecar disponibles. |
 | GET | `/media/{id}/subtitles/{index}` | Descarga del subtítulo. |
 | PUT | `/media/{id}/progress` | Guarda `{ positionMs, durationMs }`. |
 
 `/stream`, `/subtitles/{index}` e `/images/...` son rutas binarias servidas fuera de huma para poder usar `http.ServeContent`; no aparecen en el OpenAPI generado.
+
+Los medios pueden incluir `stillUrl` (episodios) además de `posterUrl`/`backdropUrl`. Las series incluyen `rating` y `matchStatus`. Son campos aditivos: los clientes antiguos pueden ignorarlos.
+
+### Revisión de metadatos
+
+`GET /library/review?limit=50&offset=0` devuelve películas, episodios y series pendientes:
+
+```json
+{
+  "items": [
+    {
+      "kind": "series",
+      "id": "0192f3...",
+      "title": "The Office",
+      "year": 2005,
+      "tmdbId": 2316,
+      "matchStatus": "review",
+      "posterUrl": "/api/v1/images/poster/0192f3....webp"
+    },
+    {
+      "kind": "movie",
+      "id": "0192f4...",
+      "title": "Dune",
+      "year": 2021,
+      "matchStatus": "review"
+    }
+  ],
+  "total": 2
+}
+```
+
+### Corrección manual
+
+```http
+PATCH /api/v1/media/0192f4... HTTP/1.1
+Content-Type: application/json
+
+{ "title": "Dune: Parte dos", "year": 2024, "tmdbId": 693134 }
+```
+
+Si se envía `tmdbId`, el servidor consulta TMDB, descarga las imágenes y responde con la ficha actualizada. Si TMDB no está configurado devuelve `400`; si la consulta falla, `502`. La corrección queda con `matchStatus = manual` y no se sobrescribe en escaneos posteriores. Para series se usa el mismo cuerpo contra `PATCH /api/v1/library/series/{id}`; los episodios se enriquecen sin bloquear la respuesta si falla una temporada.
 
 ### Sistema
 

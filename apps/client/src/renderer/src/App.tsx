@@ -18,6 +18,7 @@ import { SeriesScreen } from './screens/SeriesScreen'
 import { SeriesDetailScreen } from './screens/SeriesDetailScreen'
 import { MediaDetailScreen } from './screens/MediaDetailScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
+import { ReviewMetadataScreen } from './screens/ReviewMetadataScreen'
 import { PairScreen } from './screens/PairScreen'
 
 function BootScreen({ message }: { message?: string }) {
@@ -150,6 +151,8 @@ export default function App() {
         return <MediaDetailScreen id={route.id} />
       case 'settings':
         return <SettingsScreen />
+      case 'review':
+        return <ReviewMetadataScreen />
       case 'pair':
         return <PairScreen />
       default:

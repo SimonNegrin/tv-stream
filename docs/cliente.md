@@ -4,7 +4,7 @@ Aplicación de escritorio que ocupa la pantalla del televisor: explorador de bib
 
 > La interfaz sigue las reglas comunes de [docs/ui.md](ui.md): minimalismo, lectura cómoda a distancia, una acción principal por pantalla y scroll/paginación antes que comprimir contenido.
 
-> **Estado (Fase 2):** implementado en `apps/client`. Biblioteca, detalle, emparejamiento, progreso y reproducción con mpv funcionan en macOS con el modo de ventana propia. El modo incrustado (`--wid`) está implementado y aislado, pero requiere validarse en el mini PC con Ubuntu + Xorg.
+> **Estado (Fases 2 y 3):** implementado en `apps/client`. Biblioteca, detalle, emparejamiento, progreso, metadatos TMDB y reproducción con mpv funcionan en macOS con el modo de ventana propia. El modo incrustado (`--wid`) está implementado y aislado, pero requiere validarse en el mini PC con Ubuntu + Xorg.
 
 ## Stack
 
@@ -34,7 +34,7 @@ apps/client/
     │   ├── contract.ts    # tipos REST/IPC compartidos por main, preload y renderer
     │   └── ipc.ts         # nombres de canales
     └── renderer/
-        ├── screens/       # Inicio, Películas, Series, Detalle, Ajustes, Emparejar
+        ├── screens/       # Inicio, Películas, Series, Detalle, Ajustes, Revisar, Emparejar
         ├── components/
         └── lib/           # queries, navegación, foco y formato
 ```
@@ -79,9 +79,17 @@ Canales principales: configuración, biblioteca, detalle, emparejamiento, reprod
 | Detalle de serie | Sinopsis, selector de temporadas y episodios con progreso. |
 | Detalle de medio | Sinopsis, datos técnicos, pistas de audio/subtítulos, reanudar o empezar. |
 | Emparejar | QR `tvstream://`, código de 6 dígitos, cuenta atrás y datos de red. |
-| Ajustes | URL y prueba de conexión, diagnóstico de mpv, versión, `clientId` y token. |
+| Ajustes | URL y prueba de conexión, diagnóstico de mpv, revisión de metadatos, versión, `clientId` y token. |
+| Revisar metadatos | Lista de medios/series pendientes y editor de título, año y `tmdbId` con guardado por PATCH. |
 
 La UI está en español y se navega con flechas, `Enter`, `Escape`/`Backspace` y `Home`. El foco se mueve geométricamente entre elementos `data-focusable`, por lo que funciona igual en rejillas que en listas. Los comandos `nav.*` del módulo de control reutilizan la misma lógica.
+
+### Metadatos y revisión
+
+- Las carátulas, fondos, stills de episodios, sinopsis, año, duración y valoración vienen del servidor. Si `posterUrl`/`backdropUrl`/`stillUrl` no existen o fallan, se mantiene el placeholder generado localmente.
+- Ajustes muestra cuántos elementos están pendientes y abre la pantalla «Revisar metadatos».
+- La pantalla de revisión lista medios y series con `matchStatus = review`; el editor permite corregir título, año y, en películas/series, `tmdbId`. Al guardar se invalida la caché de TanStack Query para refrescar biblioteca, detalle y revisión.
+- Para episodios se corrige la serie; la API enriquece los episodios con nombre, sinopsis y still cuando TMDB responde.
 
 ## mpv
 
@@ -186,7 +194,7 @@ La pantalla de Ajustes muestra la versión del cliente, la plataforma, el modo y
 | mpv cerrado con `q` o ventana cerrada | Se considera una parada normal: se guarda el progreso y se vuelve a la biblioteca. |
 | Archivo eliminado | La ficha marca el título como no disponible; el `HEAD` previo al stream evita lanzar mpv con un 404/410. |
 | Token inválido | Bootstrap automático si el servidor es loopback; si no, aviso de autenticación. |
-| Sin TMDB | Se muestra el título del archivo y una carátula generada localmente. |
+| Sin TMDB o sin imágenes | Se muestra el título del archivo y los placeholders locales, sin errores bloqueantes. |
 
 ## Decisiones que difieren del diseño inicial
 
@@ -196,7 +204,7 @@ La pantalla de Ajustes muestra la versión del cliente, la plataforma, el modo y
 - **El fallback no oculta Electron hasta que mpv carga el archivo**, para que un fallo de arranque no deje al usuario sin interfaz.
 - **El QR codifica los parámetros** con `URLSearchParams` en lugar de concatenarlos sin escapar.
 - **Se añadió un `HEAD` de comprobación del stream** antes de lanzar mpv para convertir archivos eliminados en un mensaje claro.
-- **`T1 E1` y los nombres de pistas** se derivan de la API; aún no hay metadatos TMDB (Fase 3), por lo que las carátulas son placeholders generados.
+- **`T1 E1` y los nombres de pistas** se derivan de la API. Desde la Fase 3 las carátulas, fondos y stills vienen de TMDB; los placeholders generados se conservan como respaldo.
 
 ## Desarrollo
 
@@ -220,6 +228,7 @@ pnpm typecheck                   # typecheck de todos los paquetes
 - El cierre inesperado de mpv muestra el aviso y restaura Electron.
 - El QR se genera con el `clientId` persistido.
 - Con `TVSTREAM_AUTH_ENABLED=true`, REST, imágenes, stream y subtítulos usan el token.
+- La pantalla de revisión, el PATCH manual y los tipos generados compilan con `pnpm typecheck` y `pnpm build`.
 
 ### Pendiente de validación en hardware
 

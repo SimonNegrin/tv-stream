@@ -17,8 +17,11 @@ import (
 	"tvstream/internal/api"
 	"tvstream/internal/config"
 	idgen "tvstream/internal/id"
+	"tvstream/internal/images"
 	"tvstream/internal/library"
+	"tvstream/internal/metadata"
 	"tvstream/internal/store"
+	"tvstream/internal/tmdb"
 )
 
 var Version = "dev"
@@ -60,8 +63,18 @@ func run(configPath string, printOpenAPI, scanNow bool) error {
 		return err
 	}
 
-	scanner := library.NewScanner(st, cfg.Library, logger)
-	server := api.New(*cfg, st, scanner, logger, Version, serverID)
+	tmdbClient := tmdb.New(cfg.Metadata.TMDBAPIKey, cfg.Metadata.Language,
+		tmdb.WithCache(st),
+		tmdb.WithLogger(logger),
+	)
+	imageStore := images.NewStore(
+		filepath.Join(cfg.Server.DataDir, "cache", "images"),
+		images.WithLogger(logger),
+	)
+	metaService := metadata.NewService(tmdbClient, st, imageStore, cfg.Metadata.AutoMatch, logger)
+
+	scanner := library.NewScanner(st, cfg.Library, logger, library.WithMetadata(metaService))
+	server := api.New(*cfg, st, scanner, logger, Version, serverID, api.WithMetadata(metaService))
 
 	if printOpenAPI {
 		encoder := json.NewEncoder(os.Stdout)
@@ -77,6 +90,12 @@ func run(configPath string, printOpenAPI, scanNow bool) error {
 		body, _ := json.MarshalIndent(stats, "", "  ")
 		fmt.Println(string(body))
 		return nil
+	}
+
+	if tmdbClient.Enabled() {
+		logger.Info("metadatos TMDB activos", "auto_match", cfg.Metadata.AutoMatch, "language", cfg.Metadata.Language)
+	} else {
+		logger.Info("metadatos TMDB desactivados: falta metadata.tmdb_api_key")
 	}
 
 	httpServer := &http.Server{

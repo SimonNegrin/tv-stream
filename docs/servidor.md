@@ -4,15 +4,16 @@ Servicio en Go que indexa la biblioteca, resuelve metadatos y entrega vídeo por
 
 ## Estado
 
-Implementado (Fase 1):
+Implementado (Fases 1 y 3):
 
 - Escaneo idempotente con `ffprobe`, parser de películas/series y subtítulos sidecar.
 - SQLite con migraciones embebidas.
 - API REST y streaming con `Range`.
 - Emparejamiento por token y registro de dispositivos.
+- Cliente TMDB con caché, matching, revisión manual e imágenes WebP.
 - OpenAPI en `/api/v1/openapi.json`.
 
-Pendiente: TMDB y carátulas (Fase 3) y hub WebSocket de control (Fase 4).
+Pendiente: hub WebSocket de control (Fase 4).
 
 ## Responsabilidades
 
@@ -32,11 +33,14 @@ apps/server/
 │   ├── api/          # handlers huma, rutas de streaming, middleware, OpenAPI
 │   ├── store/        # SQLite, migraciones embebidas, queries SQL
 │   ├── library/      # walker, parser de nombres, ffprobe y escáner
+│   ├── tmdb/         # cliente HTTP TMDB, tipos y caché
+│   ├── metadata/     # scoring, enriquecido y coordinación de imágenes
+│   ├── images/       # descarga, validación, WebP y escritura atómica
 │   ├── system/       # info de red, MAC, shutdown/reboot
 │   ├── config/       # carga y validación
 │   ├── id/           # UUID v7, tokens y códigos
 │   └── textutil/     # normalización de títulos
-├── migrations/       # 0001_init.sql
+├── internal/store/migrations/ # 0001_init.sql, 0002_metadata.sql
 ├── config.dev.yaml
 └── go.mod
 ```
@@ -75,6 +79,15 @@ system:
   wol_mac: "aa:bb:cc:dd:ee:ff"
 ```
 
+### Configurar TMDB
+
+1. Crea una API key v3 en <https://www.themoviedb.org/settings/api>.
+2. Rellena `metadata.tmdb_api_key` en `config.yaml` o define `TVSTREAM_TMDB_API_KEY`.
+3. Deja `metadata.auto_match: true` para que el escaneo identifique automáticamente. Con `false` no se buscan coincidencias automáticas, pero sigue funcionando la corrección manual por API.
+4. Lanza un escaneo (`make scan` o `POST /library/scan?full=true`).
+
+Sin clave no se hace ninguna llamada de red: se conservan los títulos del archivo y los placeholders. Pendiente de validar con una biblioteca real: porcentaje de aciertos automáticos (objetivo >90 %), calidad de las imágenes descargadas y comportamiento con una clave sujeta a rate limit.
+
 ## Escaneo de biblioteca
 
 1. **Recorrido** de cada carpeta con `filepath.WalkDir`.
@@ -112,11 +125,31 @@ Limpieza antes de buscar: se eliminan tokens de calidad (`1080p`, `2160p`, `BluR
 
 ### Matching TMDB
 
-- Búsqueda por título limpio y año.
-- Puntuación: coincidencia normalizada del título, año ±1 y popularidad.
-- Empate o baja confianza → `match_status = review` y se muestra en ajustes para corrección manual.
-- Los resultados de búsqueda se cachean en SQLite para no repetir llamadas.
-- Override manual: `PATCH /media/{id}` con `tmdbId`, `title` o `year`.
+- Búsqueda por título limpio y año; se comparan tanto el título localizado como el original.
+- Normalización de títulos: minúsculas, sin acentos, sin puntuación y sin tokens de release.
+- Puntuación: 72 % similitud de título, 24 % año (±1 tolerado) y 4 % popularidad.
+- `match_status = auto` solo con puntuación alta, título suficientemente parecido y margen claro sobre el segundo candidato. Empate, año lejano o baja confianza → `match_status = review`.
+- `missing` se reserva para archivos que ya no existen; no se usa para fallos de matching.
+- Las series se resuelven una sola vez por carpeta. Después se consulta cada temporada (cacheada) para enriquecer nombre, sinopsis, valoración y still de los episodios. Un fallo de un episodio no aborta el escaneo.
+- Los metadatos manuales no se sobrescriben en re-escaneos. Un `full=true` tampoco los pisa; la corrección explícita se hace por API.
+- Caché SQLite de búsquedas (7 días), detalles y temporadas (30 días). Si TMDB no responde se usa la copia caducada como respaldo y el escaneo continúa.
+- Override manual: `PATCH /media/{id}` o `PATCH /library/series/{id}` con `tmdbId`, `title` o `year`. Al enviar `tmdbId` se aplican metadatos e imágenes antes de responder.
+
+### Cliente TMDB
+
+- API v3 con `api_key`, `language` (por defecto `es-ES`) e `include_adult=false` en búsquedas.
+- Timeout de 12 s, hasta 3 intentos con backoff exponencial para 429/5xx y respeto de `Retry-After`.
+- User-Agent identificable, concurrencia máxima de 4 y límite aproximado de 10 peticiones/s.
+- La API key nunca se registra en logs ni forma parte de las claves de caché.
+- Si `metadata.tmdb_api_key` está vacía o `auto_match` es `false`, no se hacen llamadas y se conservan títulos/placeholders locales.
+
+### Imágenes
+
+- Se descargan pósters (500 px), fondos (1280 px) y stills (640 px) y se convierten a WebP con calidad 82.
+- La escritura es atómica (temporal + `rename`) e idempotente: el nombre incluye un hash del recurso remoto, así que un mismo recurso no se vuelve a descargar.
+- Se valida `Content-Type`, tamaño máximo (20 MB) y que el cuerpo se pueda decodificar como imagen.
+- Si falla una descarga se conservan los metadatos y la UI usa el placeholder local.
+- Las rutas públicas siguen siendo `/api/v1/images/{poster|backdrop|still}/{file}`.
 
 ## Streaming
 

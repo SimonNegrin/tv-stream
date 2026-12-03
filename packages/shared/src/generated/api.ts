@@ -106,6 +106,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/library/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Medios y series pendientes de revisar */
+        get: operations["reviewMetadata"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/library/scan": {
         parameters: {
             query?: never;
@@ -171,7 +188,8 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** Corregir metadatos de una serie */
+        patch: operations["patchSeries"];
         trace?: never;
     };
     "/api/v1/media/{id}": {
@@ -423,6 +441,7 @@ export interface components {
             /** Format: int64 */
             season?: number;
             seriesId?: string;
+            stillUrl?: string;
             title: string;
             /** Format: int64 */
             year?: number;
@@ -457,6 +476,13 @@ export interface components {
             /** Format: int64 */
             year?: number;
         };
+        PatchSeriesInputBody: {
+            title?: string;
+            /** Format: int64 */
+            tmdbId?: number;
+            /** Format: int64 */
+            year?: number;
+        };
         ProgressView: {
             /** Format: int64 */
             durationMs: number;
@@ -470,6 +496,27 @@ export interface components {
             durationMs: number;
             /** Format: int64 */
             positionMs: number;
+        };
+        ReviewBody: {
+            items: components["schemas"]["ReviewItemView"][] | null;
+            /** Format: int64 */
+            total: number;
+        };
+        ReviewItemView: {
+            /** Format: int64 */
+            episode?: number;
+            id: string;
+            kind: string;
+            matchStatus: string;
+            posterUrl?: string;
+            /** Format: int64 */
+            season?: number;
+            seriesId?: string;
+            title: string;
+            /** Format: int64 */
+            tmdbId?: number;
+            /** Format: int64 */
+            year?: number;
         };
         ScanBody: {
             jobId: string;
@@ -503,7 +550,10 @@ export interface components {
             /** Format: int64 */
             episodeCount: number;
             id: string;
+            matchStatus: string;
             posterUrl?: string;
+            /** Format: double */
+            rating?: number;
             title: string;
             /** Format: int64 */
             year?: number;
@@ -732,6 +782,38 @@ export interface operations {
             };
         };
     };
+    reviewMetadata: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
     startScan: {
         parameters: {
             query?: {
@@ -839,6 +921,41 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeriesDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    patchSeries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatchSeriesInputBody"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {

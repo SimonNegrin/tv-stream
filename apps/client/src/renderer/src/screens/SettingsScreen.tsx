@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAppConfig } from '../lib/app-config'
-import { useHealth, useMpvDiagnostics, useSystemInfo } from '../lib/queries'
+import { useNavigation } from '../lib/navigation'
+import { useHealth, useMpvDiagnostics, useReviewMetadata, useSystemInfo } from '../lib/queries'
 import { LoadingPanel, Tag } from '../components/ui'
 
 const PLATFORM_LABELS: Record<string, string> = {
@@ -16,6 +17,9 @@ export function SettingsScreen() {
   const health = useHealth()
   const systemInfo = useSystemInfo()
   const mpv = useMpvDiagnostics()
+  const review = useReviewMetadata()
+  const go = useNavigation((state) => state.go)
+  const pendingMetadata = review.data?.total ?? 0
   const [serverUrl, setServerUrl] = useState(config.serverUrl)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
@@ -266,6 +270,27 @@ export function SettingsScreen() {
         </section>
 
         <section className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-6">
+          <div className="flex items-center justify-between gap-4">
+            <h2 className="text-sm font-bold uppercase tracking-[0.18em] text-white/45">Metadatos</h2>
+            <Tag tone={pendingMetadata > 0 ? 'gold' : 'green'}>
+              {pendingMetadata > 0 ? `${pendingMetadata} pendientes` : 'Al día'}
+            </Tag>
+          </div>
+          <p className="mt-3 text-sm leading-relaxed text-white/40">
+            Revisa los títulos que TMDB no ha identificado con seguridad y corrige el título, el año o el
+            identificador de TMDB.
+          </p>
+          <button
+            type="button"
+            data-focusable
+            onClick={() => go({ name: 'review' })}
+            className="focusable mt-5 w-full rounded-xl bg-white/[0.07] px-5 py-3 text-sm font-semibold text-white/80 ring-1 ring-white/10 hover:bg-white/[0.11]"
+          >
+            Revisar metadatos
+          </button>
+        </section>
+
+        <section className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-6">
           <h2 className="text-sm font-bold uppercase tracking-[0.18em] text-white/45">Acerca de</h2>
           <dl className="mt-5 space-y-3 text-sm">
             <div className="flex justify-between gap-4 border-b border-white/[0.05] pb-3">
@@ -282,7 +307,7 @@ export function SettingsScreen() {
             </div>
             <div className="flex justify-between gap-4">
               <dt className="text-white/40">Fase</dt>
-              <dd className="text-white/70">Fase 2 · Cliente</dd>
+              <dd className="text-white/70">Fase 3 · Metadatos</dd>
             </div>
           </dl>
           <p className="mt-5 text-xs leading-relaxed text-white/30">

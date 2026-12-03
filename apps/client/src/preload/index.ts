@@ -36,6 +36,9 @@ const bridge: TvStreamBridge = {
     recent: (limit) => invoke(IPC.apiRecent, limit),
     continueWatching: (limit) => invoke(IPC.apiContinue, limit),
     getMedia: (id) => invoke(IPC.apiGetMedia, id),
+    reviewMetadata: () => invoke(IPC.apiReviewMetadata),
+    patchMedia: (id, input) => invoke(IPC.apiPatchMedia, id, input),
+    patchSeries: (id, input) => invoke(IPC.apiPatchSeries, id, input),
     systemInfo: () => invoke(IPC.apiSystemInfo),
     createPairingCode: () => invoke(IPC.apiCreatePairingCode)
   },

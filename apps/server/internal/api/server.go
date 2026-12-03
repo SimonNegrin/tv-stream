@@ -17,6 +17,7 @@ import (
 	"tvstream/internal/config"
 	"tvstream/internal/id"
 	"tvstream/internal/library"
+	"tvstream/internal/metadata"
 	"tvstream/internal/store"
 )
 
@@ -37,9 +38,20 @@ type Server struct {
 	api      huma.API
 	router   chi.Router
 	scanning atomic.Bool
+	meta     *metadata.Service
 }
 
-func New(cfg config.Config, st *store.Store, scanner *library.Scanner, logger *slog.Logger, version, serverID string) *Server {
+type Option func(*Server)
+
+func WithMetadata(service *metadata.Service) Option {
+	return func(s *Server) {
+		if service != nil {
+			s.meta = service
+		}
+	}
+}
+
+func New(cfg config.Config, st *store.Store, scanner *library.Scanner, logger *slog.Logger, version, serverID string, opts ...Option) *Server {
 	if logger == nil {
 		logger = slog.Default()
 	}
@@ -53,6 +65,9 @@ func New(cfg config.Config, st *store.Store, scanner *library.Scanner, logger *s
 		version:  version,
 		serverID: serverID,
 		router:   router,
+	}
+	for _, opt := range opts {
+		opt(s)
 	}
 
 	// El middleware debe registrarse antes que las rutas en chi.

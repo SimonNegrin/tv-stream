@@ -32,7 +32,10 @@ function SeriesCard({
       </div>
       <div className="px-3 pb-3 pt-2.5">
         <div className="line-clamp-2 text-[17px] font-semibold leading-snug text-white/95">{series.title}</div>
-        <div className="mt-1 text-xs text-white/45">{series.year ?? 'Sin año'}</div>
+        <div className="mt-1 text-xs text-white/45">
+          {series.year ?? 'Sin año'}
+          {series.rating ? ` · ★ ${series.rating.toFixed(1)}` : ''}
+        </div>
       </div>
     </button>
   )

@@ -42,7 +42,12 @@ export function MediaDetailScreen({ id }: { id: string }) {
 
       <section className="relative overflow-hidden rounded-[28px] border border-white/[0.06] bg-ink-900">
         <div className="absolute inset-0">
-          <Poster title={media.title} posterUrl={media.backdropUrl || media.posterUrl} backdrop rounded="rounded-none" />
+          <Poster
+            title={media.title}
+            posterUrl={media.backdropUrl || media.posterUrl || media.stillUrl}
+            backdrop
+            rounded="rounded-none"
+          />
         </div>
         <div className="absolute inset-0 bg-gradient-to-r from-ink-950 via-ink-950/90 to-ink-950/30" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-transparent to-transparent" />
@@ -50,7 +55,7 @@ export function MediaDetailScreen({ id }: { id: string }) {
         <div className="relative flex flex-col gap-8 px-9 py-8 md:flex-row md:items-end">
           <div className="hidden w-[170px] shrink-0 overflow-hidden rounded-2xl border border-white/10 shadow-2xl shadow-black/50 md:block">
             <div className="aspect-[2/3]">
-              <Poster title={media.title} posterUrl={media.posterUrl} rounded="rounded-none" />
+              <Poster title={media.title} posterUrl={media.posterUrl || media.stillUrl} rounded="rounded-none" />
             </div>
           </div>
 
@@ -59,6 +64,7 @@ export function MediaDetailScreen({ id }: { id: string }) {
               <Tag tone="gold">{isEpisode ? 'Episodio' : 'Película'}</Tag>
               {isEpisode ? <Tag>{episodeCode(media.season, media.episode)}</Tag> : null}
               {media.year ? <Tag>{media.year}</Tag> : null}
+              {media.rating ? <Tag tone="gold">★ {media.rating.toFixed(1)}</Tag> : null}
               {media.progress?.watched ? <Tag tone="green">Vista</Tag> : null}
               {missing ? <Tag tone="red">Archivo no disponible</Tag> : null}
             </div>
@@ -79,7 +85,7 @@ export function MediaDetailScreen({ id }: { id: string }) {
             </div>
 
             <p className="mt-5 max-w-3xl text-sm leading-relaxed text-white/55">
-              {media.overview || 'Sin sinopsis disponible. Los metadatos de TMDB llegarán en la Fase 3.'}
+              {media.overview || 'Sin sinopsis disponible.'}
             </p>
 
             {percent > 0 && !media.progress?.watched ? (

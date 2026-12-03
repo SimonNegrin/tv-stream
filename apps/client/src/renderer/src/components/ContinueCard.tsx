@@ -21,7 +21,7 @@ export function ContinueCard({ item, onActivate, autoFocus }: ContinueCardProps)
       <div className="relative aspect-video overflow-hidden">
         <Poster
           title={item.media.title}
-          posterUrl={item.media.backdropUrl || item.media.posterUrl}
+          posterUrl={item.media.backdropUrl || item.media.posterUrl || item.media.stillUrl}
           backdrop
           rounded="rounded-none"
         />

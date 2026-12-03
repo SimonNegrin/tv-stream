@@ -5,11 +5,13 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"time"
 
 	"github.com/danielgtaylor/huma/v2"
 
 	idgen "tvstream/internal/id"
 	"tvstream/internal/store"
+	"tvstream/internal/tmdb"
 )
 
 type listMoviesInput struct {
@@ -70,6 +72,46 @@ type seriesInput struct {
 
 type seriesOutput struct {
 	Body seriesDetail
+}
+
+type patchSeriesInput struct {
+	ID   string `path:"id"`
+	Body struct {
+		Title  *string `json:"title,omitempty"`
+		Year   *int    `json:"year,omitempty"`
+		TMDBID *int    `json:"tmdbId,omitempty"`
+	}
+}
+
+type patchSeriesOutput struct {
+	Body seriesDetail
+}
+
+type reviewInput struct {
+	Limit  int `query:"limit" default:"50" minimum:"1" maximum:"100"`
+	Offset int `query:"offset" default:"0" minimum:"0"`
+}
+
+type reviewItemView struct {
+	Kind        string  `json:"kind"`
+	ID          string  `json:"id"`
+	Title       string  `json:"title"`
+	Year        *int    `json:"year,omitempty"`
+	TMDBID      *int    `json:"tmdbId,omitempty"`
+	MatchStatus string  `json:"matchStatus"`
+	PosterURL   string  `json:"posterUrl,omitempty"`
+	SeriesID    *string `json:"seriesId,omitempty"`
+	Season      *int    `json:"season,omitempty"`
+	Episode     *int    `json:"episode,omitempty"`
+}
+
+type reviewBody struct {
+	Items []reviewItemView `json:"items"`
+	Total int              `json:"total"`
+}
+
+type reviewOutput struct {
+	Body reviewBody
 }
 
 type scanInput struct {
@@ -162,6 +204,85 @@ func (s *Server) registerLibrary() {
 			return nil, huma.Error500InternalServerError("no se pudo cargar la serie")
 		}
 		return &seriesOutput{Body: s.toSeriesDetail(series, episodes)}, nil
+	})
+
+	huma.Register(s.api, huma.Operation{
+		OperationID: "patchSeries",
+		Method:      http.MethodPatch,
+		Path:        "/api/v1/library/series/{id}",
+		Summary:     "Corregir metadatos de una serie",
+		Tags:        []string{"library"},
+	}, func(ctx context.Context, in *patchSeriesInput) (*patchSeriesOutput, error) {
+		if in.Body.TMDBID != nil {
+			if s.meta == nil || !s.meta.Enabled() {
+				return nil, huma.Error400BadRequest("TMDB no está configurado")
+			}
+			tmdbCtx, cancel := context.WithTimeout(ctx, 60*time.Second)
+			defer cancel()
+			if _, err := s.meta.ApplySeries(tmdbCtx, in.ID, *in.Body.TMDBID); err != nil {
+				if errors.Is(err, store.ErrNotFound) {
+					return nil, huma.Error404NotFound("serie no encontrada")
+				}
+				if errors.Is(err, tmdb.ErrDisabled) {
+					return nil, huma.Error400BadRequest("TMDB no está configurado")
+				}
+				var apiErr *tmdb.APIError
+				if errors.As(err, &apiErr) {
+					s.log.Warn("TMDB rechazó la corrección de serie", "series_id", in.ID, "status", apiErr.Status)
+					return nil, huma.Error502BadGateway("no se pudo consultar TMDB")
+				}
+				s.log.Error("aplicar metadatos TMDB a serie", "err", err)
+				return nil, huma.Error500InternalServerError("no se pudieron aplicar los metadatos")
+			}
+		}
+
+		if in.Body.Title != nil || in.Body.Year != nil || in.Body.TMDBID == nil {
+			if err := s.store.PatchSeries(in.ID, in.Body.Title, in.Body.Year, nil); err != nil {
+				if errors.Is(err, store.ErrNotFound) {
+					return nil, huma.Error404NotFound("serie no encontrada")
+				}
+				s.log.Error("corregir serie", "err", err)
+				return nil, huma.Error500InternalServerError("no se pudo actualizar la serie")
+			}
+		}
+
+		series, episodes, err := s.store.GetSeries(in.ID)
+		if err != nil {
+			return nil, huma.Error500InternalServerError("no se pudo recargar la serie")
+		}
+		return &patchSeriesOutput{Body: s.toSeriesDetail(series, episodes)}, nil
+	})
+
+	huma.Register(s.api, huma.Operation{
+		OperationID: "reviewMetadata",
+		Method:      http.MethodGet,
+		Path:        "/api/v1/library/review",
+		Summary:     "Medios y series pendientes de revisar",
+		Tags:        []string{"library"},
+	}, func(ctx context.Context, in *reviewInput) (*reviewOutput, error) {
+		entries, total, err := s.store.Review(in.Limit, in.Offset)
+		if err != nil {
+			s.log.Error("listar revisión", "err", err)
+			return nil, huma.Error500InternalServerError("no se pudo cargar la revisión")
+		}
+		out := &reviewOutput{}
+		out.Body.Total = total
+		out.Body.Items = make([]reviewItemView, 0, len(entries))
+		for _, entry := range entries {
+			out.Body.Items = append(out.Body.Items, reviewItemView{
+				Kind:        entry.Kind,
+				ID:          entry.ID,
+				Title:       entry.Title,
+				Year:        entry.Year,
+				TMDBID:      entry.TMDBID,
+				MatchStatus: entry.MatchStatus,
+				PosterURL:   imageURL("poster", entry.PosterPath),
+				SeriesID:    entry.SeriesID,
+				Season:      entry.Season,
+				Episode:     entry.Episode,
+			})
+		}
+		return out, nil
 	})
 
 	huma.Register(s.api, huma.Operation{

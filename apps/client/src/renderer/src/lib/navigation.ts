@@ -7,6 +7,7 @@ export type Route =
   | { name: 'series-detail'; id: string }
   | { name: 'media'; id: string }
   | { name: 'settings' }
+  | { name: 'review' }
   | { name: 'pair' }
 
 interface NavigationState {

@@ -246,6 +246,30 @@ function registerIpc(): void {
     }
   })
 
+  handle(IPC.apiReviewMetadata, async () => {
+    try {
+      return result(await api.reviewMetadata())
+    } catch (error) {
+      return failure(error)
+    }
+  })
+
+  handle(IPC.apiPatchMedia, async (_event, id: string, input) => {
+    try {
+      return result(await api.patchMedia(id, input))
+    } catch (error) {
+      return failure(error)
+    }
+  })
+
+  handle(IPC.apiPatchSeries, async (_event, id: string, input) => {
+    try {
+      return result(await api.patchSeries(id, input))
+    } catch (error) {
+      return failure(error)
+    }
+  })
+
   handle(IPC.apiSystemInfo, async () => {
     try {
       return result(await api.systemInfo())

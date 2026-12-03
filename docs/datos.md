@@ -33,11 +33,14 @@ CREATE TABLE series (
   tmdb_id       INTEGER UNIQUE,
   title         TEXT NOT NULL,
   sort_title    TEXT,
+  path          TEXT UNIQUE,        -- carpeta estable para no duplicar series
   year          INTEGER,
   overview      TEXT,
   poster_path   TEXT,
   backdrop_path TEXT,
   rating        REAL,
+  match_status  TEXT NOT NULL DEFAULT 'auto'
+                CHECK (match_status IN ('auto', 'review', 'manual', 'missing')),
   added_at      TEXT NOT NULL,
   updated_at    TEXT NOT NULL
 );
@@ -55,6 +58,7 @@ CREATE TABLE media (
   overview        TEXT,
   poster_path     TEXT,
   backdrop_path   TEXT,
+  still_path      TEXT,
   rating          REAL,
   runtime_ms      INTEGER,
   path            TEXT NOT NULL UNIQUE,
@@ -106,6 +110,14 @@ CREATE TABLE scan_jobs (
   finished_at TEXT,
   stats       TEXT                   -- JSON
 );
+
+CREATE TABLE tmdb_cache (
+  key        TEXT PRIMARY KEY,
+  kind       TEXT NOT NULL,          -- search_movie | movie | search_tv | tv | season
+  payload    BLOB NOT NULL,          -- JSON de TMDB
+  fetched_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL
+);
 ```
 
 ### Búsqueda
@@ -140,15 +152,26 @@ Se guardan desnormalizados porque solo se leen junto al medio y no se consultan 
 - Al arrancar, el servidor aplica las migraciones antes de abrir la API.
 - No hay `Down`: las migraciones son aditivas y se validan en desarrollo.
 
+## Caché de TMDB
+
+`tmdb_cache` guarda el cuerpo JSON de búsquedas, detalles y temporadas. TTL:
+
+- búsquedas: 7 días;
+- detalles de película/serie y temporadas: 30 días.
+
+Las claves incluyen método, ruta y parámetros, pero **nunca** la API key. Si una respuesta caduca y TMDB no responde, se usa la copia caducada como respaldo; si no hay copia, el escaneo continúa con los títulos locales. Los errores 429/5xx se reintentan con backoff.
+
 ## Caché de imágenes
 
-- TMDB sirve originales grandes; se descargan y convierten a **WebP**:
+- TMDB sirve originales grandes; se descargan y convierten a **WebP** (calidad 82):
   - posters: 500 px de ancho
   - backdrops: 1280 px
   - stills: 640 px
-- Nombre: `<kind>/<mediaId>.webp`; se sustituyen si cambia el `tmdb_id`.
+- Nombre: `<kind>/<entityId>-<hash>.webp`. El hash se calcula con la ruta remota, el tipo y el ancho; si el mismo recurso ya existe no se vuelve a descargar.
+- La escritura es atómica: se escribe un temporal en el mismo directorio y se renombra al publicar.
+- Se valida `Content-Type`, tamaño máximo (20 MB) y decodificación de la imagen.
 - Se sirven con `Cache-Control: public, max-age=31536000, immutable`.
-- Limpieza: un job semanal elimina imágenes sin `media` asociado.
+- Limpieza: un job semanal puede eliminar imágenes sin `media`/`series` asociado; hoy quedan los recursos antiguos al cambiar de `tmdb_id`.
 
 ## Backups
 

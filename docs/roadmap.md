@@ -88,19 +88,21 @@ Pendiente de hardware: incrustación `--wid` y decodificación por hardware en U
 
 ## Fase 3 · Metadatos
 
+> **Implementada el 3 dic 2026.** Incluye cliente TMDB con caché, matching de películas y series, imágenes WebP, revisión manual y pantalla en Ajustes. Queda validar el porcentaje de aciertos con una biblioteca real y una API key.
+
 Tareas:
 
 - Cliente TMDB con caché y rate limit.
 - Matching de películas y series con puntuación y umbral.
 - Descarga y conversión de carátulas/fondos a WebP.
-- Corrección manual (`PATCH /media/{id}`).
+- Corrección manual (`PATCH /media/{id}` y `/library/series/{id}`).
 - Vista de «revisar» en ajustes.
 
 Criterios de aceptación:
 
-- [ ] Una biblioteca real supera el 90 % de aciertos automáticos.
-- [ ] Los fallos se pueden corregir manualmente y persisten.
-- [ ] Sin Internet, el catálogo sigue funcionando con títulos de archivo.
+- [ ] Una biblioteca real supera el 90 % de aciertos automáticos (pendiente de API key y biblioteca real).
+- [x] Los fallos se pueden corregir manualmente y persisten.
+- [x] Sin Internet, el catálogo sigue funcionando con títulos de archivo.
 
 ---
 
