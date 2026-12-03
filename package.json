@@ -1,0 +1,9 @@
+{
+  "name": "tv-stream",
+  "private": true,
+  "packageManager": "pnpm@12.18.0",
+  "scripts": {
+    "gen:api": "pnpm --filter @tvstream/shared generate",
+    "typecheck": "pnpm -r typecheck"
+  }
+}

@@ -49,14 +49,26 @@ El cliente y el servidor comparten máquina, así que la reproducción va por `l
 
 ## Estado
 
-Diseño cerrado. La implementación empieza por la **Fase 0**: validar mpv `--wid` y Wake-on-LAN en el hardware real antes de construir el resto. Ver [roadmap](docs/roadmap.md).
+- **Fase 1 (servidor) implementada:** escaneo con `ffprobe`, SQLite, API REST, streaming con `Range`, emparejamiento por token y progreso de reproducción.
+- **Pendiente:** metadatos TMDB (Fase 3), cliente Electron (Fase 2) y mando Android (Fase 4).
+- La validación de hardware (mpv `--wid` y Wake-on-LAN) sigue siendo la Fase 0 y requiere el mini PC. Ver [roadmap](docs/roadmap.md).
 
-## Arranque rápido (cuando exista código)
+## Arranque en desarrollo
+
+Requisitos: Go 1.26+, Node 22+, pnpm, ffmpeg/ffprobe y (para el cliente) mpv.
 
 ```sh
-make dev-server   # servidor en http://localhost:8080
-make dev-client   # cliente Electron en modo desarrollo
-make dev-remote   # mando Expo (dev build)
+make dev-server                 # servidor en http://localhost:8080
+make scan                       # lanza un escaneo de la biblioteca
+make openapi && pnpm gen:api    # regenera OpenAPI y tipos TypeScript
+make test-server                # tests de Go
 ```
 
-Requisitos: Go 1.26+, Node 22+, pnpm 9+, ffmpeg/ffprobe y mpv.
+La configuración de desarrollo está en `apps/server/config.dev.yaml` y apunta a `dev-media/`. Crea enlaces a tus archivos:
+
+```sh
+mkdir -p dev-media/movies dev-media/series
+ln -sf "/ruta/a/pelicula.mkv" "dev-media/movies/Pelicula (2020).mkv"
+```
+
+`dev-media/`, `.data/`, `openapi.json` y los tipos generados están en `.gitignore`. El cliente y el mando todavía no existen.

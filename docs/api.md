@@ -2,6 +2,8 @@
 
 Contrato único entre servidor, cliente y mando. El servidor genera OpenAPI 3.1 con [huma](https://huma.rocks/) y de ahí se generan los tipos TypeScript de `packages/shared`.
 
+> **Estado:** los endpoints REST están implementados en la Fase 1. El protocolo WebSocket se implementará en la Fase 4.
+
 ## Convenciones
 
 - Base: `http://<host>:8080/api/v1`.
@@ -59,7 +61,7 @@ Los tokens se guardan hasheados (SHA-256 + salt) en SQLite. El código de empare
 | GET | `/library/series/{id}` | Serie con temporadas y episodios. |
 | GET | `/library/recent` | Añadidos recientes. |
 | GET | `/library/continue` | Continuar viendo. |
-| POST | `/library/scan` | Lanza un escaneo (`{ full?: boolean }`). |
+| POST | `/library/scan?full=true` | Lanza un escaneo; `full` fuerza el reprocesado. |
 | GET | `/library/scan/{jobId}` | Estado y estadísticas del escaneo. |
 
 ### Medios
@@ -72,6 +74,8 @@ Los tokens se guardan hasheados (SHA-256 + salt) en SQLite. El código de empare
 | GET | `/media/{id}/subtitles` | Subtítulos sidecar disponibles. |
 | GET | `/media/{id}/subtitles/{index}` | Descarga del subtítulo. |
 | PUT | `/media/{id}/progress` | Guarda `{ positionMs, durationMs }`. |
+
+`/stream`, `/subtitles/{index}` e `/images/...` son rutas binarias servidas fuera de huma para poder usar `http.ServeContent`; no aparecen en el OpenAPI generado.
 
 ### Sistema
 

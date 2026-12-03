@@ -2,6 +2,18 @@
 
 Servicio en Go que indexa la biblioteca, resuelve metadatos y entrega vídeo por HTTP. Es la única fuente de verdad del catálogo y del estado de reproducción.
 
+## Estado
+
+Implementado (Fase 1):
+
+- Escaneo idempotente con `ffprobe`, parser de películas/series y subtítulos sidecar.
+- SQLite con migraciones embebidas.
+- API REST y streaming con `Range`.
+- Emparejamiento por token y registro de dispositivos.
+- OpenAPI en `/api/v1/openapi.json`.
+
+Pendiente: TMDB y carátulas (Fase 3) y hub WebSocket de control (Fase 4).
+
 ## Responsabilidades
 
 - Escanear las carpetas configuradas y detectar altas, cambios y bajas.
@@ -17,18 +29,19 @@ Servicio en Go que indexa la biblioteca, resuelve metadatos y entrega vídeo por
 apps/server/
 ├── cmd/tvstreamd/main.go
 ├── internal/
-│   ├── api/          # handlers huma, middleware, OpenAPI
-│   ├── store/        # SQLite, migraciones goose, queries sqlc
-│   ├── library/      # walker, parser de nombres, escáner
-│   ├── catalog/      # cliente TMDB, matching, caché de imágenes
-│   ├── streaming/    # ServeContent, subtítulos
-│   ├── control/      # hub WebSocket y enrutado de comandos
+│   ├── api/          # handlers huma, rutas de streaming, middleware, OpenAPI
+│   ├── store/        # SQLite, migraciones embebidas, queries SQL
+│   ├── library/      # walker, parser de nombres, ffprobe y escáner
 │   ├── system/       # info de red, MAC, shutdown/reboot
-│   └── config/       # carga y validación
-├── migrations/
-├── sqlc.yaml
+│   ├── config/       # carga y validación
+│   ├── id/           # UUID v7, tokens y códigos
+│   └── textutil/     # normalización de títulos
+├── migrations/       # 0001_init.sql
+├── config.dev.yaml
 └── go.mod
 ```
+
+Los módulos `catalog/`, `streaming/` y `control/` del diseño se integrarán en `library/`, `api/` y un futuro `control/` cuando lleguen sus fases.
 
 ## Configuración
 
@@ -50,7 +63,7 @@ library:
       kind: series
   video_extensions: [".mkv", ".mp4", ".avi", ".webm", ".m4v", ".mov", ".ts", ".m2ts"]
   min_size_mb: 50
-  scan_interval: "0"          # 0 = solo escaneo manual
+  scan_on_start: true
 
 metadata:
   tmdb_api_key: "..."
@@ -73,7 +86,9 @@ system:
 7. **Persistencia** y descarga de carátulas/fondos a `data_dir/cache/images`.
 8. **Bajas**: los archivos que ya no existen se marcan como `missing` (no se borran para conservar el progreso).
 
-El escaneo es idempotente y se puede relanzar en cualquier momento. Se ejecuta en un job en segundo plano y expone su progreso por `GET /library/scan/{jobId}`.
+El escaneo es idempotente y se puede relanzar en cualquier momento. Se ejecuta en un job en segundo plano y expone su progreso por `GET /library/scan/{jobId}`. Con `?full=true` se ignora la caché de `(size, mtime)` y se reprocesa todo.
+
+Las migraciones viven embebidas en el binario (`//go:embed migrations/*.sql`) y se aplican con un runner propio que registra la versión en `schema_migrations`.
 
 ### Reglas de parseo
 
@@ -111,6 +126,7 @@ El endpoint `GET /api/v1/media/{id}/stream` usa `http.ServeContent`, que impleme
 - Sin transcodificación: se envían los bytes originales.
 - Los subtítulos sidecar (`.srt`, `.ass`, `.vtt`) se listan en `GET /media/{id}/subtitles` y se sirven como `text/plain` o `text/vtt`.
 - mpv añade los subtítulos externos con `--sub-file=<url>`.
+- Las rutas binarias (`/stream`, `/subtitles/{index}`, `/images/...`) se registran directamente en chi para usar `http.ServeContent`; por eso no aparecen en el OpenAPI generado.
 
 ## Control (hub WebSocket)
 
@@ -137,8 +153,9 @@ Detalle del protocolo en [api.md](api.md).
 ```sh
 cd apps/server
 go run ./cmd/tvstreamd --config ./config.dev.yaml
+go run ./cmd/tvstreamd --config ./config.dev.yaml --scan             # escaneo puntual
+go run ./cmd/tvstreamd --config ./config.dev.yaml --print-openapi    # OpenAPI por stdout
 go test ./...
-go generate ./...   # sqlc
 ```
 
 El servidor escucha en `http://localhost:8080` y publica el contrato en `/api/v1/openapi.json`.

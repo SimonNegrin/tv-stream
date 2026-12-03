@@ -1,0 +1,38 @@
+# Configuración de ejemplo para producción.
+# Copiar a /etc/tvstream/config.yaml y ajustar las rutas.
+
+server:
+  listen: "0.0.0.0:8080"
+  data_dir: "/var/lib/tvstream"
+  log_level: "info"
+  cors_origins: ["*"]
+  # Si se deja vacío, la URL pública se calcula con la primera IP de LAN.
+  public_url: ""
+
+library:
+  folders:
+    - name: "Películas"
+      path: "/media/movies"
+      kind: movie
+    - name: "Series"
+      path: "/media/series"
+      kind: series
+  video_extensions: [".mkv", ".mp4", ".avi", ".webm", ".m4v", ".mov", ".ts", ".m2ts"]
+  min_size_mb: 50
+  scan_on_start: true
+
+metadata:
+  # https://www.themoviedb.org/settings/api
+  tmdb_api_key: ""
+  language: "es-ES"
+  auto_match: false
+
+auth:
+  # Activar cuando el cliente y el mando estén emparejados.
+  enabled: true
+
+system:
+  # Requiere la regla polkit de docs/despliegue.md.
+  allow_shutdown: true
+  # Si se deja vacío se detecta la MAC de la interfaz de LAN.
+  wol_mac: ""

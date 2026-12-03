@@ -1,0 +1,30 @@
+server:
+  listen: "0.0.0.0:8080"
+  data_dir: "./.data"
+  log_level: "info"
+  cors_origins: ["*"]
+  public_url: ""
+
+library:
+  folders:
+    - name: "Películas"
+      path: "../../dev-media/movies"
+      kind: movie
+    - name: "Series"
+      path: "../../dev-media/series"
+      kind: series
+  video_extensions: [".mkv", ".mp4", ".avi", ".webm", ".m4v", ".mov", ".ts", ".m2ts"]
+  min_size_mb: 0
+  scan_on_start: true
+
+metadata:
+  tmdb_api_key: ""
+  language: "es-ES"
+  auto_match: false
+
+auth:
+  enabled: false
+
+system:
+  allow_shutdown: false
+  wol_mac: ""

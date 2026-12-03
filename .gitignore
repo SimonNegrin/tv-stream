@@ -33,6 +33,8 @@ apps/server/coverage.out
 
 # Datos locales
 data/
+.data/
+dev-media/
 *.db
 *.db-wal
 *.db-shm

@@ -49,7 +49,7 @@ Restricciones que definen el diseño:
 ### ADR-03 · Servidor en Go con SQLite embebida
 
 - **Contexto:** servicio 24/7 en un mini PC modesto.
-- **Decisión:** un único binario Go, SQLite sin CGO (`modernc.org/sqlite`), migraciones con goose.
+- **Decisión:** un único binario Go, SQLite sin CGO (`modernc.org/sqlite`) y migraciones SQL embebidas con un runner propio.
 - **Consecuencias:** despliegue trivial, sin servidor de base de datos, backup de un archivo. SQLite limita a un escritor simultáneo, suficiente para este uso.
 
 ### ADR-04 · Electron en lugar de navegador

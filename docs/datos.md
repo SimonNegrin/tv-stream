@@ -9,12 +9,11 @@ El servidor usa SQLite en modo WAL. Todo el estado vive en `data_dir`; no hay ba
 ├── tvstream.db
 ├── tvstream.db-wal
 ├── tvstream.db-shm
-├── cache/
-│   └── images/
-│       ├── poster/
-│       ├── backdrop/
-│       └── still/
-└── client.token          # token del cliente local (permisos 0600)
+└── cache/
+    └── images/
+        ├── poster/
+        ├── backdrop/
+        └── still/
 ```
 
 ## Esquema
@@ -136,9 +135,10 @@ Se guardan desnormalizados porque solo se leen junto al medio y no se consultan 
 
 ## Migraciones
 
-- Herramienta: **goose**, con los `.sql` embebidos en el binario (`//go:embed migrations`).
-- Al arrancar, el servidor aplica migraciones pendientes antes de abrir la API.
-- Cada migración es idempotente y con `Down` documentado, aunque en producción solo se aplican `Up`.
+- Los `.sql` viven en `apps/server/internal/store/migrations` y se embeben con `//go:embed`.
+- Un runner propio aplica las pendientes en orden y registra la versión en `schema_migrations`.
+- Al arrancar, el servidor aplica las migraciones antes de abrir la API.
+- No hay `Down`: las migraciones son aditivas y se validan en desarrollo.
 
 ## Caché de imágenes
 
