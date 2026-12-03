@@ -178,7 +178,7 @@ export function SettingsScreen() {
               type="button"
               data-focusable
               onClick={() => void mpv.refetch()}
-              className="focusable rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-white/40 hover:bg-white/[0.06] hover:text-white/75"
+              className="focusable rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white/40 hover:bg-white/[0.06] hover:text-white/75"
             >
               Actualizar
             </button>
@@ -235,7 +235,7 @@ export function SettingsScreen() {
             escanear el QR.
           </p>
           <div className="mt-4 rounded-xl bg-black/25 px-4 py-3">
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-white/30">Client ID</div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-white/30">Client ID</div>
             <div className="mt-1 break-all font-mono text-xs text-white/60">{config.clientId}</div>
           </div>
           <div className="mt-3 flex items-center justify-between rounded-xl bg-black/20 px-4 py-3">

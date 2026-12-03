@@ -53,11 +53,11 @@ export function HomeScreen() {
 
         <div className="relative flex min-h-[360px] max-w-3xl flex-col justify-end px-10 py-9">
           <div className="mb-4 flex items-center gap-2">
-            <span className="rounded-full bg-gold-400/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-gold-300 ring-1 ring-gold-400/20">
+            <span className="rounded-full bg-gold-400/15 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-gold-300 ring-1 ring-gold-400/20">
               {hero.kind === 'episode' ? 'Último episodio' : 'Añadido recientemente'}
             </span>
             {hero.matchStatus === 'missing' ? (
-              <span className="rounded-full bg-red-500/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-red-300 ring-1 ring-red-400/20">
+              <span className="rounded-full bg-red-500/15 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-red-300 ring-1 ring-red-400/20">
                 No disponible
               </span>
             ) : null}

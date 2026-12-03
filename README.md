@@ -39,6 +39,7 @@ El cliente y el servidor comparten máquina, así que la reproducción va por `l
 ## Documentación
 
 - [Arquitectura](docs/arquitectura.md) — piezas, decisiones y flujos.
+- [Interfaz](docs/ui.md) — principios de diseño, tipografía, densidad y navegación.
 - [Servidor](docs/servidor.md) — módulos, escaneo, metadatos y streaming.
 - [Cliente](docs/cliente.md) — Electron, mpv y modo kiosco.
 - [Control remoto](docs/control-remoto.md) — emparejamiento, control y Wake-on-LAN.

@@ -2,6 +2,8 @@
 
 Aplicación de escritorio que ocupa la pantalla del televisor: explorador de biblioteca y reproductor. Se ejecuta en el mismo mini PC que el servidor.
 
+> La interfaz sigue las reglas comunes de [docs/ui.md](ui.md): minimalismo, lectura cómoda a distancia, una acción principal por pantalla y scroll/paginación antes que comprimir contenido.
+
 > **Estado (Fase 2):** implementado en `apps/client`. Biblioteca, detalle, emparejamiento, progreso y reproducción con mpv funcionan en macOS con el modo de ventana propia. El modo incrustado (`--wid`) está implementado y aislado, pero requiere validarse en el mini PC con Ubuntu + Xorg.
 
 ## Stack

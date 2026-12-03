@@ -2,6 +2,8 @@
 
 Aplicación Android que se vincula al cliente por QR y permite navegar la biblioteca, controlar la reproducción y encender o apagar el mini PC.
 
+> La app debe seguir las reglas comunes de [docs/ui.md](ui.md), con tipografía algo mayor de lo habitual, zonas táctiles de 48 dp y scroll antes que apretar contenido.
+
 ## Stack
 
 - **Expo (React Native) + TypeScript**.

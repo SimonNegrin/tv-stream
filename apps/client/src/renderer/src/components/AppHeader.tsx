@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useAppConfig } from '../lib/app-config'
-import { formatClock, formatLongDate } from '../lib/format'
+import { formatClock } from '../lib/format'
 import { goRoot, useNavigation, type Route } from '../lib/navigation'
 
 interface NavItem {
@@ -96,12 +96,7 @@ export function AppHeader({ healthy }: { healthy: boolean | undefined }) {
             <path d="M8 21h8" strokeLinecap="round" />
           </svg>
         </span>
-        <span>
-          <span className="block text-sm font-black uppercase tracking-[0.22em] text-white/95">TV-Stream</span>
-          <span className="block text-[10px] font-medium uppercase tracking-[0.18em] text-white/30">
-            Biblioteca local
-          </span>
-        </span>
+        <span className="text-base font-black uppercase tracking-[0.22em] text-white/95">TV-Stream</span>
       </button>
 
       <nav className="flex flex-1 items-center gap-1.5">
@@ -113,7 +108,7 @@ export function AppHeader({ healthy }: { healthy: boolean | undefined }) {
               type="button"
               data-focusable
               onClick={() => goRoot(item.route)}
-              className={`focusable flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-[13px] font-semibold ${
+              className={`focusable flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold ${
                 active
                   ? 'bg-white/[0.09] text-white ring-1 ring-white/10'
                   : 'text-white/45 hover:bg-white/[0.05] hover:text-white/80'
@@ -126,11 +121,8 @@ export function AppHeader({ healthy }: { healthy: boolean | undefined }) {
         })}
       </nav>
 
-      <div className="flex items-center gap-5">
-        <div className="text-right">
-          <div className="text-sm font-semibold tabular-nums text-white/85">{formatClock(now)}</div>
-          <div className="text-[10px] uppercase tracking-wider text-white/35">{formatLongDate(now)}</div>
-        </div>
+      <div className="flex items-center gap-4">
+        <div className="text-base font-semibold tabular-nums text-white/85">{formatClock(now)}</div>
         <div
           className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5"
           title={config.serverUrl}
@@ -144,7 +136,7 @@ export function AppHeader({ healthy }: { healthy: boolean | undefined }) {
                   : 'bg-red-400 shadow-[0_0_12px_rgba(248,113,113,0.6)]'
             }`}
           />
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-white/50">
+          <span className="text-xs font-semibold uppercase tracking-wider text-white/50">
             {healthy === undefined ? 'Conectando' : healthy ? 'Servidor' : 'Sin servidor'}
           </span>
         </div>

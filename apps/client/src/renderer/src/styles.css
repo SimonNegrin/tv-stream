@@ -15,6 +15,13 @@
   box-sizing: border-box;
 }
 
+html {
+  /* Base de lectura para TV: 18px. Toda la escala de Tailwind (rem) sube
+     proporcionalmente y los textos auxiliares nunca quedan por debajo de
+     13,5px. Ver docs/ui.md. */
+  font-size: 18px;
+}
+
 html,
 body,
 #root {

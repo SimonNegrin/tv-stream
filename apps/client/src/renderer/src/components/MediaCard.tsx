@@ -35,17 +35,17 @@ export function MediaCard({ media, onActivate, autoFocus, subtitle }: MediaCardP
 
         <div className="absolute left-3 top-3 flex items-center gap-2">
           {code ? (
-            <span className="rounded-lg bg-black/65 px-2 py-1 text-[11px] font-bold tracking-wide text-white/90 backdrop-blur">
+            <span className="rounded-lg bg-black/65 px-2 py-1 text-xs font-bold tracking-wide text-white/90 backdrop-blur">
               {code}
             </span>
           ) : null}
           {progress?.watched ? (
-            <span className="rounded-lg bg-emerald-500/80 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white">
+            <span className="rounded-lg bg-emerald-500/80 px-2 py-1 text-xs font-bold uppercase tracking-wide text-white">
               Vista
             </span>
           ) : null}
           {missing ? (
-            <span className="rounded-lg bg-red-600/85 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white">
+            <span className="rounded-lg bg-red-600/85 px-2 py-1 text-xs font-bold uppercase tracking-wide text-white">
               No disponible
             </span>
           ) : null}
@@ -53,7 +53,7 @@ export function MediaCard({ media, onActivate, autoFocus, subtitle }: MediaCardP
       </div>
 
       <div className="px-3 pb-3 pt-2.5">
-        <div className="line-clamp-2 text-[15px] font-semibold leading-snug text-white/95">
+        <div className="line-clamp-2 text-[17px] font-semibold leading-snug text-white/95">
           {media.title}
         </div>
         <div className="mt-1 flex items-center gap-2 text-xs text-white/45">

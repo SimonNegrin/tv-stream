@@ -26,12 +26,12 @@ function SeriesCard({
       <div className="relative aspect-[2/3] overflow-hidden rounded-2xl bg-ink-800">
         <Poster title={series.title} posterUrl={series.posterUrl} />
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/5 to-transparent" />
-        <span className="absolute left-3 top-3 rounded-lg bg-black/65 px-2 py-1 text-[11px] font-bold text-white/85 backdrop-blur">
+        <span className="absolute left-3 top-3 rounded-lg bg-black/65 px-2 py-1 text-xs font-bold text-white/85 backdrop-blur">
           {series.episodeCount} {series.episodeCount === 1 ? 'episodio' : 'episodios'}
         </span>
       </div>
       <div className="px-3 pb-3 pt-2.5">
-        <div className="line-clamp-2 text-[15px] font-semibold leading-snug text-white/95">{series.title}</div>
+        <div className="line-clamp-2 text-[17px] font-semibold leading-snug text-white/95">{series.title}</div>
         <div className="mt-1 text-xs text-white/45">{series.year ?? 'Sin año'}</div>
       </div>
     </button>

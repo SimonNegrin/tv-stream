@@ -76,7 +76,7 @@ export function PairScreen() {
           </div>
 
           <div className="mt-6 text-center">
-            <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-white/30">Código de vinculación</p>
+            <p className="text-xs font-bold uppercase tracking-[0.28em] text-white/30">Código de vinculación</p>
             <div className="mt-2 font-mono text-4xl font-bold tracking-[0.28em] text-white">
               {code.code.slice(0, 3)} {code.code.slice(3)}
             </div>
@@ -96,7 +96,7 @@ export function PairScreen() {
           >
             Generar otro código
           </button>
-          <p className="mt-3 text-center text-[11px] text-white/30">
+          <p className="mt-3 text-center text-xs text-white/30">
             El código caduca a los 5 minutos y solo puede usarse una vez.
           </p>
         </section>
@@ -120,8 +120,8 @@ export function PairScreen() {
               ))}
             </ol>
             <div className="mt-6 rounded-xl bg-black/25 px-4 py-3">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-white/30">Enlace del QR</div>
-              <div className="mt-1 break-all font-mono text-[11px] leading-relaxed text-white/45">{pairingLink}</div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-white/30">Enlace del QR</div>
+              <div className="mt-1 break-all font-mono text-xs leading-relaxed text-white/45">{pairingLink}</div>
             </div>
           </section>
 
@@ -129,22 +129,22 @@ export function PairScreen() {
             <h2 className="text-sm font-bold uppercase tracking-[0.18em] text-white/45">Datos del equipo</h2>
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               <div className="rounded-xl bg-black/20 px-4 py-3">
-                <div className="text-[10px] uppercase tracking-wider text-white/30">Equipo</div>
+                <div className="text-xs uppercase tracking-wider text-white/30">Equipo</div>
                 <div className="mt-1 text-sm font-semibold text-white/75">{systemInfo.data?.hostname ?? '—'}</div>
               </div>
               <div className="rounded-xl bg-black/20 px-4 py-3">
-                <div className="text-[10px] uppercase tracking-wider text-white/30">Servidor</div>
+                <div className="text-xs uppercase tracking-wider text-white/30">Servidor</div>
                 <div className="mt-1 break-all font-mono text-xs text-white/60">{serverUrl}</div>
               </div>
               <div className="rounded-xl bg-black/20 px-4 py-3">
-                <div className="text-[10px] uppercase tracking-wider text-white/30">Direcciones</div>
+                <div className="text-xs uppercase tracking-wider text-white/30">Direcciones</div>
                 <div className="mt-1 font-mono text-xs text-white/60">
                   {systemInfo.data?.addresses?.join(', ') ?? '—'}
                 </div>
               </div>
               <div className="rounded-xl bg-black/20 px-4 py-3">
-                <div className="text-[10px] uppercase tracking-wider text-white/30">Client ID</div>
-                <div className="mt-1 break-all font-mono text-[11px] text-white/60">{clientId}</div>
+                <div className="text-xs uppercase tracking-wider text-white/30">Client ID</div>
+                <div className="mt-1 break-all font-mono text-xs text-white/60">{clientId}</div>
               </div>
             </div>
             <p className="mt-4 text-xs leading-relaxed text-white/30">

@@ -160,7 +160,7 @@ export function MediaDetailScreen({ id }: { id: string }) {
                     {track.channels ? ` · ${track.channels} canales` : ''}
                   </div>
                 </div>
-                <span className="rounded-md bg-white/[0.05] px-2 py-1 font-mono text-[10px] text-white/35">
+                <span className="rounded-md bg-white/[0.05] px-2 py-1 font-mono text-xs text-white/35">
                   #{track.index}
                 </span>
               </div>

@@ -179,6 +179,6 @@ Prioridad sugerida:
 Una fase se considera terminada cuando:
 
 - Compila y pasa los tests (`go test`, `pnpm test`, `pnpm typecheck`).
-- Está documentada en `docs/`.
+- Está documentada en `docs/` y la UI cumple la [guía de interfaz](ui.md).
 - Se ha probado en el mini PC real, no solo en el portátil de desarrollo.
 - Los criterios de aceptación de la fase están marcados.

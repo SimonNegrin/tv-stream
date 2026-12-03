@@ -57,7 +57,7 @@ export function Poster({
         <span className="text-[9rem] font-black leading-none tracking-tighter text-white/[0.08]">
           {initials(title) || 'TV'}
         </span>
-        <div className="absolute inset-x-0 top-0 flex items-center gap-2 p-4 text-[10px] font-semibold uppercase tracking-[0.24em] text-white/30">
+        <div className="absolute inset-x-0 top-0 flex items-center gap-2 p-4 text-xs font-semibold uppercase tracking-[0.24em] text-white/30">
           <span className="h-1.5 w-1.5 rounded-full bg-gold-400/70" />
           TV-Stream
         </div>
@@ -72,7 +72,7 @@ export function Poster({
         background: `linear-gradient(145deg, hsl(${hue} 42% 22%), hsl(${(hue + 45) % 360} 35% 10%))`
       }}
     >
-      <div className="flex items-center gap-2 p-4 text-[10px] font-semibold uppercase tracking-[0.24em] text-white/45">
+      <div className="flex items-center gap-2 p-4 text-xs font-semibold uppercase tracking-[0.24em] text-white/45">
         <span className="h-1.5 w-1.5 rounded-full bg-gold-400" />
         TV-Stream
       </div>
