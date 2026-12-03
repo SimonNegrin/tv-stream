@@ -50,18 +50,29 @@ El cliente y el servidor comparten máquina, así que la reproducción va por `l
 ## Estado
 
 - **Fase 1 (servidor) implementada:** escaneo con `ffprobe`, SQLite, API REST, streaming con `Range`, emparejamiento por token y progreso de reproducción.
-- **Pendiente:** metadatos TMDB (Fase 3), cliente Electron (Fase 2) y mando Android (Fase 4).
-- La validación de hardware (mpv `--wid` y Wake-on-LAN) sigue siendo la Fase 0 y requiere el mini PC. Ver [roadmap](docs/roadmap.md).
+- **Fase 2 (cliente) implementada:** Electron + React a pantalla completa, biblioteca, detalle, emparejamiento por QR, reproducción con mpv, subtítulos externos y reanudación de progreso. En macOS se usa el modo de ventana propia de mpv; el modo incrustado `--wid` está implementado y pendiente de validar en Ubuntu + Xorg.
+- **Pendiente:** metadatos TMDB (Fase 3), mando Android y WebSocket de control (Fase 4), y empaquetado kiosco (Fase 5).
+- La validación de hardware (mpv `--wid` y Wake-on-LAN) sigue siendo la Fase 0 y requiere el mini PC. Ver [roadmap](docs/roadmap.md) y [cliente](docs/cliente.md).
 
 ## Arranque en desarrollo
 
-Requisitos: Go 1.26+, Node 22+, pnpm, ffmpeg/ffprobe y (para el cliente) mpv.
+Requisitos: Go 1.26+, Node 22+, pnpm, ffmpeg/ffprobe y mpv. `pnpm install` descarga el binario de Electron mediante el `postinstall` del cliente.
 
 ```sh
+pnpm install                    # dependencias de todos los workspaces
 make dev-server                 # servidor en http://localhost:8080
+make dev-client                 # cliente Electron a pantalla completa
+make build-client               # compila main, preload y renderer
 make scan                       # lanza un escaneo de la biblioteca
 make openapi && pnpm gen:api    # regenera OpenAPI y tipos TypeScript
 make test-server                # tests de Go
+pnpm typecheck                  # TypeScript de todos los paquetes
+```
+
+En macOS, el cliente y mpv abren sus propias ventanas. Para depurar sin kiosco:
+
+```sh
+TVSTREAM_CLIENT_WINDOWED=1 make dev-client
 ```
 
 La configuración de desarrollo está en `apps/server/config.dev.yaml` y apunta a `dev-media/`. Crea enlaces a tus archivos:
@@ -71,4 +82,4 @@ mkdir -p dev-media/movies dev-media/series
 ln -sf "/ruta/a/pelicula.mkv" "dev-media/movies/Pelicula (2020).mkv"
 ```
 
-`dev-media/`, `.data/`, `openapi.json` y los tipos generados están en `.gitignore`. El cliente y el mando todavía no existen.
+`dev-media/`, `.data/`, `openapi.json` y los tipos generados están en `.gitignore`. El mando Android todavía no existe; el cliente ya deja preparado el hub de control para la Fase 4.

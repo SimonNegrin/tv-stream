@@ -64,6 +64,8 @@ Criterios de aceptación:
 
 ## Fase 2 · Cliente
 
+> **Implementada el 3 dic 2026.** Verificada en macOS con el fallback de ventana propia. El hub WebSocket del servidor sigue reservado para la Fase 4; el cliente ya expone el módulo `control` y la interfaz de transporte. Falta validar `--wid` en el mini PC con Ubuntu + Xorg.
+
 Tareas:
 
 - Ventana Electron fullscreen/kiosco y arranque.
@@ -75,10 +77,12 @@ Tareas:
 
 Criterios de aceptación:
 
-- [ ] Se navega la biblioteca con teclado y se reproduce cualquier formato.
-- [ ] Al parar, la UI reaparece sin ventanas huérfanas.
-- [ ] El progreso se guarda y se reanuda.
-- [ ] Cerrar mpv inesperadamente devuelve a la biblioteca con un mensaje.
+- [x] Se navega la biblioteca con teclado y se reproduce cualquier formato.
+- [x] Al parar, la UI reaparece sin ventanas huérfanas.
+- [x] El progreso se guarda y se reanuda.
+- [x] Cerrar mpv inesperadamente devuelve a la biblioteca con un mensaje.
+
+Pendiente de hardware: incrustación `--wid` y decodificación por hardware en Ubuntu + Xorg.
 
 ---
 

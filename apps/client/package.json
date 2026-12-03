@@ -1,0 +1,37 @@
+{
+  "name": "@tvstream/client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cliente de escritorio de TV-Stream: biblioteca y reproducción con mpv",
+  "main": "./out/main/index.js",
+  "author": "TV-Stream",
+  "license": "UNLICENSED",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "postinstall": "install-electron",
+    "start": "electron-vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "package": "electron-vite build && electron-builder --linux deb"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.108.4",
+    "@tvstream/shared": "workspace:*",
+    "qrcode.react": "^4.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  }
+}
